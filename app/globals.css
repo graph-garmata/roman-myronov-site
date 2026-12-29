@@ -258,6 +258,24 @@ a {
   transform: scaleX(0);
 }
 
+/* Stacked label boxes — the intro's rows and the nav's tabs. Their 5px
+   outside strokes overlap the next line by 5px, and the capitals' tops
+   sit only ~0.11em (3.5px at 32px) below the line's edge: drawn row by row,
+   a box covers either the capitals below it or the descenders above it.
+   So each stack is one layer, and the rows drop their own: every box
+   (::before, z -1) paints beneath every word, and neither is cut. Same as
+   the cases list (.cases). */
+.intro,
+.nav ul {
+  isolation: isolate;
+}
+
+.intro .hl,
+.nav .nav__link,
+.nav .nav__toggle {
+  isolation: auto;
+}
+
 /* Heading lines: exactly one line (1em) tall. */
 .hl--line {
   height: 1em;
@@ -343,38 +361,38 @@ a {
 }
 
 /* Each line starts fully off the left edge of the screen and slides into
-   place (staggered). No fade — position alone hides them. Cases sit at
-   col 1, so clearing their own width + the margin hides them; the contact
-   links sit at col 3, so they must also clear the two columns in front
-   (--shift-2col) to reach the same off-screen edge. */
-/* A line is at least its column's width (so lines travel alike) but grows
-   to fit a word wider than the column (Denormalized on narrow phones),
-   which would otherwise poke back in past the left edge; the extra 5px
-   clears the box's outside stroke. */
+   place (staggered). Cases sit at col 1, so clearing the column + the
+   margin + the box's 5px stroke hides them; the contact links sit at col
+   3, so they must also clear the two columns in front (--shift-2col) to
+   reach the same off-screen edge.
+   Moved by `left`, never a transform: a transformed line is its own layer,
+   which carries its box over the line above's descenders all through the
+   slide — they'd be cut, then pop back in the frame it settled. With
+   `left` every box stays beneath every word throughout (see .cases).
+   (`left: -100%` is the column's width, the same for every line.)
+   Parked, a line is also hidden — so a word wider than its column
+   (Denormalized on narrow phones) can't poke back in past the edge. It
+   hides once its slide-out ends; the delays, per line, are set inline in
+   components/home.tsx (left's, then visibility's). */
 .cases li,
 .contact-links li {
-  width: max-content;
-  min-width: 100%;
+  position: relative;
+  visibility: hidden;
+  transition: left 0.65s var(--ease), visibility 0s linear;
 }
 
 .cases li {
-  transform: translateX(calc(-100% - var(--margin) - 5px));
-  transition: transform 0.65s var(--ease);
+  left: calc(-100% - var(--margin) - 5px);
 }
 
 .contact-links li {
-  transform: translateX(calc(-100% - var(--margin) - 5px - var(--shift-2col)));
-  transition: transform 0.65s var(--ease);
+  left: calc(-100% - var(--margin) - 5px - var(--shift-2col));
 }
 
-/* Settled at `none`, not translateX(0): any transform makes the line its
-   own layer, which would draw its box over the line above's word again. */
-.home.is-open .cases li {
-  transform: none;
-}
-
+.home.is-open .cases li,
 .home.is-contact-open .contact-links li {
-  transform: none;
+  left: 0;
+  visibility: visible;
 }
 
 /* The black box (with its 5px outside stroke) is a pseudo-element under the
@@ -412,15 +430,25 @@ a {
   align-items: center;
 }
 
-/* The roll's mask runs a hair below the line so descenders aren't trimmed,
-   and its two copies sit that far apart so the hidden one's descenders stay
-   out of view. (Unlike overflow, clip-path can open just the bottom.) */
-.cases__item .roll {
-  overflow: visible;
-  clip-path: inset(0 0 -0.05em 0);
+/* Home's hover rolls (nav tabs, case and contact lines, Privacy): the
+   mask runs 0.12em below the line so descenders aren't trimmed (see
+   .home .reveal) — taller, with a matching negative margin so the line
+   box stays 1em. The two copies sit 0.05em apart, so on the way out the
+   old word's tops are already past the mask's bottom, and the hidden
+   copy's descenders stay above its top. Kept at two classes so the
+   :hover rules (three) still win. */
+.nav__link .roll,
+.nav__toggle .roll,
+.cases__item .roll,
+.contact-cta__privacy .roll {
+  height: 1.12em;
+  margin-bottom: -0.12em;
 }
 
-.cases__item .roll__inner {
+.nav__link .roll__inner,
+.nav__toggle .roll__inner,
+.cases__item .roll__inner,
+.contact-cta__privacy .roll__inner {
   gap: 0.05em;
   transform: translateY(-1.05em);
 }
@@ -509,24 +537,10 @@ a {
 }
 
 /* Flex, not block, so the inline-level boxes inside add no line-box slack —
-   the stacked boxes butt together.
-   Stacked top-over-bottom: each box's 5px outside stroke overlaps the next
-   one down, so each label sits above the one below it — otherwise About's
-   stroke covers Projects' "j" descender, and Contact's covers Dump's "p".
-   An open tab still comes to the very top (see .nav__toggle.is-open). */
+   the stacked boxes butt together. */
 .nav li {
   display: flex;
   position: relative;
-}
-
-.nav li:nth-child(1) { z-index: 5; }
-.nav li:nth-child(2) { z-index: 4; }
-.nav li:nth-child(3) { z-index: 3; }
-.nav li:nth-child(4) { z-index: 2; }
-.nav li:nth-child(5) { z-index: 1; }
-
-.nav li:has(.is-open) {
-  z-index: 6;
 }
 
 .nav__link,
@@ -552,16 +566,17 @@ a {
   cursor: pointer;
   display: inline-flex;
   align-items: flex-start;
-  transform: translateX(0);
-  transition: transform 0.45s var(--ease);
+  left: 0;
+  transition: left 0.45s var(--ease);
 }
 
 /* When active, the tab steps out ahead of the others — left by exactly the
    width the × adds (8px gap + 38px icon), so its right edge stays roughly
-   where the label ended — and sits on top (its li is raised, see .nav li),
-   so neighbours' strokes don't clip it. */
+   where the label ended. Moved by `left`, not a transform: a transform
+   would make the tab its own layer, lifting its box over its neighbours'
+   words (see .nav ul). */
 .nav__toggle.is-open {
-  transform: translateX(calc(-46em / 52));
+  left: calc(-46em / 52);
 }
 
 .nav__toggle-inner {
@@ -744,19 +759,37 @@ a {
   transform: translateY(0);
 }
 
-/* Home's labels are exactly one line (1em) tall, so a plain overflow mask
-   trims their descenders (Designer's g, Dump's p). Like the roll's mask
-   (.cases__item .roll), it opens a hair at the bottom only — the hidden
-   copy sits at 110%, still well out of view. */
+/* Home's labels are exactly one line (1em) tall, and their descenders end
+   right on the line's bottom edge (lower still in Safari, whose font
+   metrics set the baseline differently) — so a 1em mask trims them
+   (Designer's g, Dump's p). The mask runs 0.12em below the line instead:
+   padding extends it, the matching negative margin keeps the layout put.
+   Plain overflow, not clip-path, so every engine clips the same way. The
+   hidden copy sits at 110%, its glyphs still below the mask. */
 .home .reveal {
-  overflow: visible;
-  clip-path: inset(0 0 -0.08em 0);
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
 }
 
-/* Home's copy waits under its mask until the load reveal starts — which,
-   on a first load, the preloader holds back until its circle lands. */
+/* The rising copy is its own layer while it moves (will-change), and
+   engines (Safari above all) draw that layer only as big as its box. At a
+   1em line the cap tops and descenders sit right on that box's edges, so
+   mid-rise they're shaved off, then pop back in the frame the motion ends.
+   0.15em of padding above and below (cancelled by negative margins, so
+   nothing moves) gives the layer room for all of its ink; the mask above
+   still does the hiding. */
+.home .reveal__i {
+  padding: 0.15em 0;
+  margin: -0.15em 0;
+}
+
+/* Hidden: the same 1.1em as the 110% elsewhere — a percentage would now
+   count the padding too, and travel further. Home's copy also waits there
+   until the load reveal starts — which, on a first load, the preloader
+   holds back until its circle lands. */
+.home .reveal__i:not(.is-shown),
 .home:not(.is-loaded) .reveal__i.is-shown {
-  transform: translateY(110%);
+  transform: translateY(1.1em);
 }
 
 /* --- Bottom band --- */
@@ -1099,7 +1132,7 @@ a {
   }
 
   .contact-links li {
-    transform: translateX(calc(-100% - var(--margin) - 5px));
+    left: calc(-100% - var(--margin) - 5px);
   }
 
   .home.is-open .intro {

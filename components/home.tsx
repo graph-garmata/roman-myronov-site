@@ -137,14 +137,11 @@ function Intro() {
           </span>
         ))}
       </span>
-      {/* Stacked top-over-bottom, like .nav li, so a box's stroke never
-          covers the descenders of the row above. */}
+      {/* Every row's box paints beneath every row's words (see .intro .hl),
+          so a stroke never covers the line above's descenders or the line
+          below's capitals. */}
       {rows.map((row, i) => (
-        <span
-          key={i}
-          className="hl hl--line"
-          style={{ ...boxDelay(0.05 + i * 0.07), zIndex: rows.length - i }}
-        >
+        <span key={i} className="hl hl--line" style={boxDelay(0.05 + i * 0.07)}>
           <Reveal delay={0.05 + i * 0.07 + BOX_LEAD}>{row}</Reveal>
         </span>
       ))}
@@ -508,7 +505,8 @@ export default function Home() {
             <li
               key={c.slug}
               style={{
-                transitionDelay: projectsOpen ? `${0.06 + i * 0.035}s` : "0s",
+                // left, then visibility: shown at once, hidden after the 0.65s slide-out
+                transitionDelay: projectsOpen ? `${0.06 + i * 0.035}s, 0s` : "0s, 0.65s",
               }}
             >
               <Link
@@ -534,7 +532,8 @@ export default function Home() {
             <li
               key={link.label}
               style={{
-                transitionDelay: contactOpen ? `${0.06 + i * 0.035}s` : "0s",
+                // left, then visibility: shown at once, hidden after the 0.65s slide-out
+                transitionDelay: contactOpen ? `${0.06 + i * 0.035}s, 0s` : "0s, 0.65s",
               }}
             >
               <a
