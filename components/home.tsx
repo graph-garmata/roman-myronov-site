@@ -18,6 +18,7 @@ import ArchiveList from "@/components/archive-list";
 import Eye, { type EyeHandle } from "@/components/eye";
 import CloudSky from "@/components/cloud-sky";
 import { usePageCover } from "@/components/page-transition";
+import Preloader, { useFirstLoad } from "@/components/preloader";
 import { visibleCases } from "@/lib/cases";
 import { isLocked } from "@/lib/wip";
 
@@ -195,6 +196,11 @@ export default function Home() {
   const [contactRevealKey, setContactRevealKey] = useState(0);
   const [loaded, setLoaded] = useState(false);
   const homeRef = useRef<HTMLDivElement>(null);
+  // First load of the site on Home: the preloader covers it and starts the
+  // label reveal itself, as its circle lands on the figure's face.
+  const firstLoad = useFirstLoad();
+  const [preloading, setPreloading] = useState(firstLoad);
+  const figureRef = useRef<HTMLImageElement>(null);
 
   // Case hover preview: a small looping film that tracks the cursor, top-left
   // corner pinned to the pointer (see .case-preview). Position/slug are only
@@ -308,14 +314,16 @@ export default function Home() {
   // Trigger the reveal animation once, on the first client paint. rAF gives a
   // smooth start when visible; the timeout guarantees it fires even in a
   // background tab (where rAF is paused) so text can't get stuck hidden.
+  // Under the preloader, it starts the reveal instead.
   useEffect(() => {
+    if (firstLoad) return;
     const raf = requestAnimationFrame(() => setLoaded(true));
     const timer = setTimeout(() => setLoaded(true), 120);
     return () => {
       cancelAnimationFrame(raf);
       clearTimeout(timer);
     };
-  }, []);
+  }, [firstLoad]);
 
   // Cases and Contact are mutually exclusive. Clicking one while the other
   // is open closes that one first, then opens the requested panel once the
@@ -737,7 +745,21 @@ export default function Home() {
 
       {/* ---- Centered figure ---- */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="figure" src="/images/figure-cutout.webp" alt="" />
+      <img ref={figureRef} className="figure" src="/images/figure-cutout.webp" alt="" />
+
+      {preloading && (
+        <>
+          <Preloader
+            figureRef={figureRef}
+            onReveal={() => setLoaded(true)}
+            onDone={() => setPreloading(false)}
+          />
+          {/* Without JS nothing would ever lift it. */}
+          <noscript>
+            <style>{".preloader{display:none}"}</style>
+          </noscript>
+        </>
+      )}
 
       {/* Rendered via a portal into <body> so it escapes .home's
           overflow:hidden regardless of stacking context, same reasoning as

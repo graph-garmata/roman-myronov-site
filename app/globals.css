@@ -347,13 +347,23 @@ a {
    col 1, so clearing their own width + the margin hides them; the contact
    links sit at col 3, so they must also clear the two columns in front
    (--shift-2col) to reach the same off-screen edge. */
+/* A line is at least its column's width (so lines travel alike) but grows
+   to fit a word wider than the column (Denormalized on narrow phones),
+   which would otherwise poke back in past the left edge; the extra 5px
+   clears the box's outside stroke. */
+.cases li,
+.contact-links li {
+  width: max-content;
+  min-width: 100%;
+}
+
 .cases li {
-  transform: translateX(calc(-100% - var(--margin)));
+  transform: translateX(calc(-100% - var(--margin) - 5px));
   transition: transform 0.65s var(--ease);
 }
 
 .contact-links li {
-  transform: translateX(calc(-100% - var(--margin) - var(--shift-2col)));
+  transform: translateX(calc(-100% - var(--margin) - 5px - var(--shift-2col)));
   transition: transform 0.65s var(--ease);
 }
 
@@ -734,6 +744,21 @@ a {
   transform: translateY(0);
 }
 
+/* Home's labels are exactly one line (1em) tall, so a plain overflow mask
+   trims their descenders (Designer's g, Dump's p). Like the roll's mask
+   (.cases__item .roll), it opens a hair at the bottom only — the hidden
+   copy sits at 110%, still well out of view. */
+.home .reveal {
+  overflow: visible;
+  clip-path: inset(0 0 -0.08em 0);
+}
+
+/* Home's copy waits under its mask until the load reveal starts — which,
+   on a first load, the preloader holds back until its circle lands. */
+.home:not(.is-loaded) .reveal__i.is-shown {
+  transform: translateY(110%);
+}
+
 /* --- Bottom band --- */
 .body {
   font-size: var(--fs-body);
@@ -1074,7 +1099,7 @@ a {
   }
 
   .contact-links li {
-    transform: translateX(calc(-100% - var(--margin)));
+    transform: translateX(calc(-100% - var(--margin) - 5px));
   }
 
   .home.is-open .intro {
@@ -2317,4 +2342,22 @@ main h1 {
   object-fit: contain;
   pointer-events: auto;
   cursor: zoom-out;
+}
+
+/* Preloader (components/preloader.tsx): Home's first-load cover, above the
+   curtain and word transition. Rays, the shrink (a clip-path circle) and
+   the fade are all written from JS. */
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 10001;
+  pointer-events: auto;
+}
+
+.preloader svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
 }
