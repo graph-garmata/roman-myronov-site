@@ -1,6 +1,9 @@
 export type CaseVideo = {
   mp4: string;
-  webm: string;
+  /** Only the home menu's short previews carry one. Case films are MP4 alone:
+   * every browser plays H.264, so a second copy was never fetched, yet it
+   * counted against Vercel's deployment storage on every deploy. */
+  webm?: string;
   poster: string;
   alt?: string;
   /** Set when the file carries a real audio track. Films always start muted
@@ -57,7 +60,6 @@ const luminar: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/luminar/film-01.mp4",
-          webm: "/images/luminar/film-01.webm",
           poster: "/images/luminar/film-01-poster.jpg",
           alt: "Luminar brand film",
         },
@@ -109,7 +111,6 @@ const luminar: CaseStudy = {
           kind: "video",
           video: {
             mp4: "/images/luminar/logo-construction.mp4",
-            webm: "/images/luminar/logo-construction.webm",
             poster: "/images/luminar/logo-construction-poster.jpg",
             alt: "The mark being constructed from overlapping circles and squares",
           },
@@ -129,7 +130,6 @@ const luminar: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/luminar/film-06.mp4",
-          webm: "/images/luminar/film-06.webm",
           poster: "/images/luminar/film-06-poster.jpg",
         },
       },
@@ -146,7 +146,6 @@ const luminar: CaseStudy = {
           kind: "video",
           video: {
             mp4: "/images/luminar/typeface.mp4",
-            webm: "/images/luminar/typeface.webm",
             poster: "/images/luminar/typeface-poster.jpg",
             alt: "Cardinal Fruit type specimen",
           },
@@ -172,7 +171,6 @@ const luminar: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/luminar/film-09.mp4",
-          webm: "/images/luminar/film-09.webm",
           poster: "/images/luminar/film-09-poster.jpg",
         },
       },
@@ -189,7 +187,6 @@ const luminar: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/luminar/film-10.mp4",
-          webm: "/images/luminar/film-10.webm",
           poster: "/images/luminar/film-10-poster.jpg",
         },
       },
@@ -206,7 +203,6 @@ const luminar: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/luminar/film-11.mp4",
-          webm: "/images/luminar/film-11.webm",
           poster: "/images/luminar/film-11-poster.jpg",
         },
       },
@@ -227,7 +223,6 @@ const luminar: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/luminar/film-13.mp4",
-          webm: "/images/luminar/film-13.webm",
           poster: "/images/luminar/film-13-poster.jpg",
         },
       },
@@ -239,7 +234,6 @@ const luminar: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/luminar/film-14.mp4",
-          webm: "/images/luminar/film-14.webm",
           poster: "/images/luminar/film-14-poster.jpg",
         },
       },
@@ -260,7 +254,6 @@ const luminar: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/luminar/film-16.mp4",
-          webm: "/images/luminar/film-16.webm",
           poster: "/images/luminar/film-16-poster.jpg",
         },
       },
@@ -272,7 +265,6 @@ const luminar: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/luminar/film-17.mp4",
-          webm: "/images/luminar/film-17.webm",
           poster: "/images/luminar/film-17-poster.jpg",
         },
       },
@@ -293,7 +285,6 @@ const luminar: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/luminar/film-19.mp4",
-          webm: "/images/luminar/film-19.webm",
           poster: "/images/luminar/film-19-poster.jpg",
         },
       },
@@ -319,7 +310,6 @@ const luminar: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/luminar/film-21.mp4",
-          webm: "/images/luminar/film-21.webm",
           poster: "/images/luminar/film-21-poster.jpg",
         },
       },
@@ -340,7 +330,6 @@ const luminar: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/luminar/film-23.mp4",
-          webm: "/images/luminar/film-23.webm",
           poster: "/images/luminar/film-23-poster.jpg",
         },
       },
@@ -369,7 +358,6 @@ const estyl: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/estyl/film-01.mp4",
-          webm: "/images/estyl/film-01.webm",
           poster: "/images/estyl/film-01-poster.jpg",
           alt: "Estyl showreel",
           sound: true,
@@ -407,7 +395,6 @@ const estyl: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/estyl/film-02.mp4",
-          webm: "/images/estyl/film-02.webm",
           poster: "/images/estyl/film-02-poster.jpg",
           alt: "Meet Alice",
         },
@@ -425,7 +412,6 @@ const estyl: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/estyl/film-03.mp4",
-          webm: "/images/estyl/film-03.webm",
           poster: "/images/estyl/film-03-poster.jpg",
           alt: "Positioning film",
         },
@@ -474,7 +460,6 @@ const estyl: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/estyl/film-04.mp4",
-          webm: "/images/estyl/film-04.webm",
           poster: "/images/estyl/film-04-poster.jpg",
           alt: "Logo animation",
         },
@@ -487,7 +472,6 @@ const estyl: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/estyl/film-05.mp4",
-          webm: "/images/estyl/film-05.webm",
           poster: "/images/estyl/film-05-poster.jpg",
           alt: "Rabbit mascot",
         },
@@ -500,7 +484,6 @@ const estyl: CaseStudy = {
           kind: "video",
           video: {
             mp4: "/images/estyl/ui-create-outfit.mp4",
-            webm: "/images/estyl/ui-create-outfit.webm",
             poster: "/images/estyl/ui-create-outfit-poster.jpg",
             alt: "Create outfit control in the app interface",
           },
@@ -510,7 +493,6 @@ const estyl: CaseStudy = {
           kind: "video",
           video: {
             mp4: "/images/estyl/rabbit-mark.mp4",
-            webm: "/images/estyl/rabbit-mark.webm",
             poster: "/images/estyl/rabbit-mark-poster.jpg",
             alt: "The AI assistant rabbit mark",
           },
@@ -520,7 +502,6 @@ const estyl: CaseStudy = {
           kind: "video",
           video: {
             mp4: "/images/estyl/eye-mark.mp4",
-            webm: "/images/estyl/eye-mark.webm",
             poster: "/images/estyl/eye-mark-poster.jpg",
             alt: "The eye motif emerging from the mirror shape",
           },
@@ -540,7 +521,6 @@ const estyl: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/estyl/mad-here.mp4",
-          webm: "/images/estyl/mad-here.webm",
           poster: "/images/estyl/mad-here-poster.jpg",
           alt: "We're all mad here",
         },
@@ -562,7 +542,6 @@ const estyl: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/estyl/film-06.mp4",
-          webm: "/images/estyl/film-06.webm",
           poster: "/images/estyl/film-06-poster.jpg",
           alt: "Web carousel",
         },
@@ -575,7 +554,6 @@ const estyl: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/estyl/film-07.mp4",
-          webm: "/images/estyl/film-07.webm",
           poster: "/images/estyl/film-07-poster.jpg",
           alt: "Collected outfits",
         },
@@ -605,7 +583,6 @@ const estyl: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/estyl/film-08.mp4",
-          webm: "/images/estyl/film-08.webm",
           poster: "/images/estyl/film-08-poster.jpg",
           alt: "Dynamic Island interaction",
         },
@@ -670,7 +647,6 @@ const estyl: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/estyl/film-09.mp4",
-          webm: "/images/estyl/film-09.webm",
           poster: "/images/estyl/film-09-poster.jpg",
           alt: "Colour system",
         },
@@ -683,7 +659,6 @@ const estyl: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/estyl/film-10.mp4",
-          webm: "/images/estyl/film-10.webm",
           poster: "/images/estyl/film-10-poster.jpg",
           alt: "Log-in flow",
         },
@@ -696,7 +671,6 @@ const estyl: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/estyl/film-11.mp4",
-          webm: "/images/estyl/film-11.webm",
           poster: "/images/estyl/film-11-poster.jpg",
           alt: "Onboarding carousel",
         },
@@ -709,7 +683,6 @@ const estyl: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/estyl/film-12.mp4",
-          webm: "/images/estyl/film-12.webm",
           poster: "/images/estyl/film-12-poster.jpg",
           alt: "Desktop experience",
         },
@@ -757,7 +730,6 @@ const estyl: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/estyl/film-13.mp4",
-          webm: "/images/estyl/film-13.webm",
           poster: "/images/estyl/film-13-poster.jpg",
           alt: "Slider interaction",
         },
@@ -770,7 +742,6 @@ const estyl: CaseStudy = {
           kind: "video",
           video: {
             mp4: "/images/estyl/create-outfit.mp4",
-            webm: "/images/estyl/create-outfit.webm",
             poster: "/images/estyl/create-outfit-poster.jpg",
             alt: "Building an outfit in the app",
           },
@@ -791,7 +762,6 @@ const estyl: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/estyl/film-14.mp4",
-          webm: "/images/estyl/film-14.webm",
           poster: "/images/estyl/film-14-poster.jpg",
           alt: "Watch and phone",
         },
@@ -841,7 +811,6 @@ const prostir: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/prostir/film-01.mp4",
-          webm: "/images/prostir/film-01.webm",
           poster: "/images/prostir/film-01-poster.jpg",
           alt: "Prostir opening film",
         },
@@ -864,7 +833,6 @@ const prostir: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/prostir/film-02.mp4",
-          webm: "/images/prostir/film-02.webm",
           poster: "/images/prostir/film-02-poster.jpg",
           alt: "More than just space",
         },
@@ -882,7 +850,6 @@ const prostir: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/prostir/film-03.mp4",
-          webm: "/images/prostir/film-03.webm",
           poster: "/images/prostir/film-03-poster.jpg",
           alt: "Logo animation",
         },
@@ -904,7 +871,6 @@ const prostir: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/prostir/film-04.mp4",
-          webm: "/images/prostir/film-04.webm",
           poster: "/images/prostir/film-04-poster.jpg",
           alt: "Website preloader and hero",
         },
@@ -1005,7 +971,6 @@ const prostir: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/prostir/film-05.mp4",
-          webm: "/images/prostir/film-05.webm",
           poster: "/images/prostir/film-05-poster.jpg",
           alt: "Where to find us section",
         },
@@ -1044,7 +1009,6 @@ const prostir: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/prostir/film-06.mp4",
-          webm: "/images/prostir/film-06.webm",
           poster: "/images/prostir/film-06-poster.jpg",
           alt: "Events calendar on desktop",
         },
@@ -1057,7 +1021,6 @@ const prostir: CaseStudy = {
           kind: "video",
           video: {
             mp4: "/images/prostir/social-post.mp4",
-            webm: "/images/prostir/social-post.webm",
             poster: "/images/prostir/social-post-poster.jpg",
             alt: "Social post announcing an event",
           },
@@ -1067,7 +1030,6 @@ const prostir: CaseStudy = {
           kind: "video",
           video: {
             mp4: "/images/prostir/digital-label.mp4",
-            webm: "/images/prostir/digital-label.webm",
             poster: "/images/prostir/digital-label-poster.jpg",
             alt: "Digital Prostir label",
           },
@@ -1116,7 +1078,6 @@ const specialty: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/specialty/film-01.mp4",
-          webm: "/images/specialty/film-01.webm",
           poster: "/images/specialty/film-01-poster.jpg",
           alt: "Specialty showreel",
           sound: true,
@@ -1135,7 +1096,6 @@ const specialty: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/specialty/film-02.mp4",
-          webm: "/images/specialty/film-02.webm",
           poster: "/images/specialty/film-02-poster.jpg",
           alt: "Safe space",
         },
@@ -1162,7 +1122,6 @@ const specialty: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/specialty/film-03.mp4",
-          webm: "/images/specialty/film-03.webm",
           poster: "/images/specialty/film-03-poster.jpg",
           alt: "The mechanic",
         },
@@ -1184,7 +1143,6 @@ const specialty: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/specialty/film-04.mp4",
-          webm: "/images/specialty/film-04.webm",
           poster: "/images/specialty/film-04-poster.jpg",
           alt: "Coaster cycle",
         },
@@ -1211,7 +1169,6 @@ const specialty: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/specialty/film-05.mp4",
-          webm: "/images/specialty/film-05.webm",
           poster: "/images/specialty/film-05-poster.jpg",
           alt: "The Italian wolf and his friends",
         },
@@ -1242,7 +1199,6 @@ const specialty: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/specialty/film-06.mp4",
-          webm: "/images/specialty/film-06.webm",
           poster: "/images/specialty/film-06-poster.jpg",
           alt: "Take a breath",
         },
@@ -1255,7 +1211,6 @@ const specialty: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/specialty/film-07.mp4",
-          webm: "/images/specialty/film-07.webm",
           poster: "/images/specialty/film-07-poster.jpg",
           alt: "Coffee shop cup",
         },
@@ -1286,7 +1241,6 @@ const specialty: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/specialty/film-08.mp4",
-          webm: "/images/specialty/film-08.webm",
           poster: "/images/specialty/film-08-poster.jpg",
           alt: "Menu animation",
         },
@@ -1344,7 +1298,6 @@ const specialty: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/specialty/film-09.mp4",
-          webm: "/images/specialty/film-09.webm",
           poster: "/images/specialty/film-09-poster.jpg",
           alt: "Social stories",
         },
@@ -1423,7 +1376,6 @@ const genie: CaseStudy = {
           kind: "video",
           video: {
             mp4: "/images/genie/wordmark-build.mp4",
-            webm: "/images/genie/wordmark-build.webm",
             poster: "/images/genie/wordmark-build-poster.jpg",
             alt: "The wordmark building up",
           },
@@ -1433,7 +1385,6 @@ const genie: CaseStudy = {
           kind: "video",
           video: {
             mp4: "/images/genie/g-anatomy.mp4",
-            webm: "/images/genie/g-anatomy.webm",
             poster: "/images/genie/g-anatomy-poster.jpg",
             alt: "The g descender set against anatomy",
           },
@@ -1465,7 +1416,6 @@ const genie: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/genie/film-01.mp4",
-          webm: "/images/genie/film-01.webm",
           poster: "/images/genie/film-01-poster.jpg",
           alt: "Sub-brand lockup animation",
         },
@@ -1483,7 +1433,6 @@ const genie: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/genie/film-02.mp4",
-          webm: "/images/genie/film-02.webm",
           poster: "/images/genie/film-02-poster.jpg",
           alt: "The colour system",
         },
@@ -1496,7 +1445,6 @@ const genie: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/genie/film-03.mp4",
-          webm: "/images/genie/film-03.webm",
           poster: "/images/genie/film-03-poster.jpg",
           alt: "The typeface",
         },
@@ -1509,7 +1457,6 @@ const genie: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/genie/film-04.mp4",
-          webm: "/images/genie/film-04.webm",
           poster: "/images/genie/film-04-poster.jpg",
           alt: "Typography and cards",
         },
@@ -1537,7 +1484,6 @@ const genie: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/genie/film-05.mp4",
-          webm: "/images/genie/film-05.webm",
           poster: "/images/genie/film-05-poster.jpg",
           alt: "The lamp silhouettes explained",
         },
@@ -1556,7 +1502,6 @@ const genie: CaseStudy = {
           kind: "video",
           video: {
             mp4: "/images/genie/lamp-shape.mp4",
-            webm: "/images/genie/lamp-shape.webm",
             poster: "/images/genie/lamp-shape-poster.jpg",
             alt: "A lamp shape in motion",
           },
@@ -1571,7 +1516,6 @@ const genie: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/genie/film-06.mp4",
-          webm: "/images/genie/film-06.webm",
           poster: "/images/genie/film-06-poster.jpg",
           alt: "The shape generator in use",
         },
@@ -1584,7 +1528,6 @@ const genie: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/genie/film-07.mp4",
-          webm: "/images/genie/film-07.webm",
           poster: "/images/genie/film-07-poster.jpg",
           alt: "Cards and phone",
         },
@@ -1597,7 +1540,6 @@ const genie: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/genie/film-08.mp4",
-          webm: "/images/genie/film-08.webm",
           poster: "/images/genie/film-08-poster.jpg",
           alt: "Onboarding flow",
         },
@@ -1610,7 +1552,6 @@ const genie: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/genie/film-09.mp4",
-          webm: "/images/genie/film-09.webm",
           poster: "/images/genie/film-09-poster.jpg",
           alt: "Lock screen",
         },
@@ -1633,7 +1574,6 @@ const genie: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/genie/film-10.mp4",
-          webm: "/images/genie/film-10.webm",
           poster: "/images/genie/film-10-poster.jpg",
           alt: "The gradient language across subjects",
         },
@@ -1646,7 +1586,6 @@ const genie: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/genie/film-11.mp4",
-          webm: "/images/genie/film-11.webm",
           poster: "/images/genie/film-11-poster.jpg",
           alt: "App screens",
         },
@@ -1673,7 +1612,6 @@ const genie: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/genie/film-12.mp4",
-          webm: "/images/genie/film-12.webm",
           poster: "/images/genie/film-12-poster.jpg",
           alt: "The character's states",
         },
@@ -1686,7 +1624,6 @@ const genie: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/genie/film-13.mp4",
-          webm: "/images/genie/film-13.webm",
           poster: "/images/genie/film-13-poster.jpg",
           alt: "The character in the product",
         },
@@ -1708,7 +1645,6 @@ const genie: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/genie/film-14.mp4",
-          webm: "/images/genie/film-14.webm",
           poster: "/images/genie/film-14-poster.jpg",
           alt: "Chat flow",
         },
@@ -1721,7 +1657,6 @@ const genie: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/genie/film-15.mp4",
-          webm: "/images/genie/film-15.webm",
           poster: "/images/genie/film-15-poster.jpg",
           alt: "Social media",
         },
@@ -1754,7 +1689,6 @@ const volta: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/volta/film-01.mp4",
-          webm: "/images/volta/film-01.webm",
           poster: "/images/volta/film-01-poster.jpg",
           alt: "The Volta mark sparking to life",
         },
@@ -1808,7 +1742,6 @@ const volta: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/volta/film-02.mp4",
-          webm: "/images/volta/film-02.webm",
           poster: "/images/volta/film-02-poster.jpg",
           alt: "The Volta wordmark animating",
         },
@@ -1821,7 +1754,6 @@ const volta: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/volta/film-03.mp4",
-          webm: "/images/volta/film-03.webm",
           poster: "/images/volta/film-03-poster.jpg",
           alt: "The Real System presentation",
         },
@@ -1852,7 +1784,6 @@ const volta: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/volta/film-04.mp4",
-          webm: "/images/volta/film-04.webm",
           poster: "/images/volta/film-04-poster.jpg",
           alt: "What we do",
         },
@@ -1928,7 +1859,6 @@ const volta: CaseStudy = {
         kind: "video",
         video: {
           mp4: "/images/volta/film-05.mp4",
-          webm: "/images/volta/film-05.webm",
           poster: "/images/volta/film-05-poster.jpg",
           alt: "The site on a laptop",
         },
@@ -1946,6 +1876,409 @@ const volta: CaseStudy = {
   ],
 };
 
+const townie: CaseStudy = {
+  slug: "townie",
+  name: "Townie",
+  scope: "Strategy, Naming, Visual Identity, Typeface, Platform Design",
+  talents: [
+    { name: "Sam Tipikin", role: "Platform Design" },
+    { name: "Ivan Hrankin", role: "Brand Strategy" },
+    { name: "Serhii Sprenne", role: "Motion Design" },
+  ],
+  problem:
+    "Small towns have plenty going on: markets, rodeos, open mics, parades. Online, though, they look quiet. Information is scattered across Facebook pages, flyers and old directories.",
+  blocks: [
+    {
+      type: "full",
+      ratio: 2400 / 1800,
+      cell: {
+        kind: "image",
+        src: "/images/townie/town-square.webp",
+        alt: "Positioning slide reading The Town Square, surrounded by the mice",
+      },
+    },
+    {
+      type: "copy",
+      label: "Context",
+      text: "Townie is an American startup that gives small towns a home online. Each town gets its own website with local businesses, an events calendar and town stories in one place, run by the people who look after the town. The product started out under the name Cultivate Local. We did the research and strategy, the naming, the identity with a custom typeface, the brandbook and the platform design.",
+    },
+    {
+      type: "copy",
+      label: "Problem",
+      text: "Small towns have plenty going on: markets, rodeos, open mics, parades. Online, though, they look quiet. Information is scattered across Facebook pages, flyers and old directories, so even people one town over miss what's happening, and visitors can't tell what's open this weekend. The old name didn't help. It was hard to remember, read more like a slogan than a brand, and gave the design nothing to build on.",
+    },
+    {
+      type: "copy",
+      label: "Brand Strategy",
+      text: "The platform speaks to three groups: tourists, local businesses and community leaders. Tourists looked like the obvious focus, since the goal is to bring visitors in. Research showed that the real driving force is the community leader: the person at the chamber of commerce, the Main Street program or the tourism office who wants her town to be seen and to do well. We built the brand and the UX around her, a persona we called Jennifer, and kept it clear and appealing for visitors and business owners too. The positioning comes from the place where small-town life has always been visible: the town square. Townie is a digital town square, one place where everything going on in town is gathered and shared. In our survey of small-town residents, 89% either had a town square or understood the idea straight away. So even towns without a square now get one.",
+    },
+    {
+      type: "copy",
+      label: "Verbal Identity",
+      text: "The tagline, “Where town life happens”, carries the positioning. It describes the town square: the spot where neighbours run into each other, news gets passed around and every event gets announced. Not every small town has a square, so for those towns Townie gives them one in digital form. The name follows the same idea. A townie is someone from town, so it's short and friendly, and people already use the word. The tone is a local radio host's: warm, chatty, always up to date and a bit cheeky. The kind of voice that knows everyone in town and tells you what's on this weekend.",
+    },
+    {
+      type: "full",
+      ratio: 1920 / 1200,
+      cell: {
+        kind: "video",
+        video: {
+          mp4: "/images/townie/film-01.mp4",
+          poster: "/images/townie/film-01-poster.jpg",
+          alt: "Road-like strokes drawing themselves across the palette",
+        },
+      },
+    },
+    {
+      type: "copy",
+      label: "Logo",
+      text: "The wordmark is built on the curves of the roads, trails and paths that lead into town. The looped W is the clearest example, a road winding its way in.",
+    },
+    {
+      type: "grid",
+      cells: [
+        {
+          ratio: 1280 / 1600,
+          kind: "image",
+          src: "/images/townie/logo-before.webp",
+          alt: "The old Cultivate Local logo",
+        },
+        {
+          ratio: 1280 / 1600,
+          kind: "image",
+          src: "/images/townie/logo-after.webp",
+          alt: "The new Townie wordmark",
+        },
+      ],
+    },
+    {
+      type: "grid",
+      cells: [
+        {
+          ratio: 1280 / 1600,
+          kind: "image",
+          src: "/images/townie/browser.webp",
+          alt: "The Townie icon in a browser tab",
+        },
+        {
+          ratio: 1280 / 1600,
+          kind: "image",
+          src: "/images/townie/bottle.webp",
+          alt: "Townie water bottle lying on a forest floor",
+        },
+      ],
+    },
+    {
+      type: "full",
+      ratio: 1920 / 1200,
+      cell: {
+        kind: "video",
+        video: {
+          mp4: "/images/townie/film-02.mp4",
+          poster: "/images/townie/film-02-poster.jpg",
+          alt: "The wordmark's clear space and colour versions",
+        },
+      },
+    },
+    {
+      type: "full",
+      ratio: 2400 / 1500,
+      cell: {
+        kind: "image",
+        src: "/images/townie/landscape.webp",
+        alt: "The Townie badge over a valley with two hikers",
+      },
+    },
+    {
+      type: "full",
+      ratio: 2400 / 1500,
+      cell: {
+        kind: "image",
+        src: "/images/townie/logo-construction.webp",
+        alt: "Outline construction of the looped W",
+      },
+    },
+    {
+      type: "full",
+      ratio: 2400 / 1800,
+      cell: {
+        kind: "image",
+        src: "/images/townie/palette.webp",
+        alt: "The palette: Wildflower Field, Valley Green, Dusk Over Hills, Barnwood Wine, Cold Stream, Early Harvest",
+      },
+    },
+    {
+      type: "full",
+      ratio: 2400 / 1500,
+      cell: {
+        kind: "image",
+        src: "/images/townie/brandbook-colors.webp",
+        alt: "Colour spreads from the brandbook",
+      },
+    },
+    {
+      type: "copy",
+      label: "Typeface",
+      text: "We took PP Frama and added a new stylistic set in which every capital is redrawn as a road. That carries the logo idea into the type itself, so any headline can turn a few letters into winding paths and still read clearly.",
+    },
+    {
+      type: "full",
+      ratio: 1920 / 1200,
+      cell: {
+        kind: "video",
+        video: {
+          mp4: "/images/townie/film-03.mp4",
+          poster: "/images/townie/film-03-poster.jpg",
+          alt: "Letters switching to their road-shaped alternates",
+        },
+      },
+    },
+    {
+      type: "grid",
+      cells: [
+        {
+          ratio: 1280 / 1600,
+          kind: "image",
+          src: "/images/townie/van.webp",
+          alt: "Townie poster with a green camper van",
+        },
+        {
+          ratio: 1280 / 1600,
+          kind: "image",
+          src: "/images/townie/poster-moab.webp",
+          alt: "Poster reading Next exit: Moab",
+        },
+      ],
+    },
+    {
+      type: "full",
+      ratio: 1920 / 1200,
+      cell: {
+        kind: "video",
+        video: {
+          mp4: "/images/townie/film-04.mp4",
+          poster: "/images/townie/film-04-poster.jpg",
+          alt: "PP Frama capitals next to their Townie redraws",
+        },
+      },
+    },
+    {
+      type: "full",
+      ratio: 1920 / 1200,
+      cell: {
+        kind: "video",
+        video: {
+          mp4: "/images/townie/film-05.mp4",
+          poster: "/images/townie/film-05-poster.jpg",
+          alt: "Town names set in the Townie typeface",
+        },
+      },
+    },
+    {
+      type: "grid",
+      cells: [
+        {
+          ratio: 1280 / 1600,
+          kind: "image",
+          src: "/images/townie/tote.webp",
+          alt: "Tote bag reading Townie and proud",
+        },
+        {
+          ratio: 1280 / 1600,
+          kind: "image",
+          src: "/images/townie/cap.webp",
+          alt: "Green Townie cap",
+        },
+      ],
+    },
+    {
+      type: "full",
+      ratio: 2400 / 1500,
+      cell: {
+        kind: "image",
+        src: "/images/townie/always-something.webp",
+        alt: "Always something, set over an aerial view of a country road",
+      },
+    },
+    {
+      type: "copy",
+      label: "Mice",
+      text: "While thinking about who would hang around our town square, we remembered the old fable of the city mouse and the town mouse. It claims that life in a small town is safe but boring. We decided to prove it wrong. Our mice show that cool mice live in small towns too, and they're always busy with something: flying, painting, putting on a show, finding their way around. In the end they reflect what Townie is about, a town where something is always happening.",
+    },
+    {
+      type: "full",
+      ratio: 1920 / 1200,
+      cell: {
+        kind: "video",
+        video: {
+          mp4: "/images/townie/film-06.mp4",
+          poster: "/images/townie/film-06-poster.jpg",
+          alt: "A mouse going from sketch to final drawing, in light and dark",
+        },
+      },
+    },
+    {
+      type: "full",
+      ratio: 1920 / 1200,
+      cell: {
+        kind: "video",
+        video: {
+          mp4: "/images/townie/film-07.mp4",
+          poster: "/images/townie/film-07-poster.jpg",
+          alt: "The mice appearing one by one around the headline",
+        },
+      },
+    },
+    {
+      type: "full",
+      ratio: 1920 / 1200,
+      cell: {
+        kind: "video",
+        video: {
+          mp4: "/images/townie/film-08.mp4",
+          poster: "/images/townie/film-08-poster.jpg",
+          alt: "Close-up of the mouse in a paper plane",
+        },
+      },
+    },
+    {
+      type: "full",
+      ratio: 2400 / 1500,
+      cell: {
+        kind: "image",
+        src: "/images/townie/billboard.webp",
+        alt: "Billboard reading Small town. Big cheese.",
+      },
+    },
+    {
+      type: "copy",
+      label: "Platform",
+      text: "The main place the brand lives is the platform itself. It's a tool that lets community leaders like Jennifer build a website for their town in a few steps, with local businesses, an events calendar and town stories all in one place. Each town gets its own digital square, built on Townie's identity and shaped around its own character.",
+    },
+    {
+      type: "grid",
+      cells: [
+        {
+          ratio: 1280 / 1600,
+          kind: "image",
+          src: "/images/townie/phone-listings.webp",
+          alt: "The Listings screen on a phone resting on a fence",
+        },
+        {
+          ratio: 640 / 800,
+          kind: "video",
+          video: {
+            mp4: "/images/townie/onboarding-cards.mp4",
+            poster: "/images/townie/onboarding-cards-poster.jpg",
+            alt: "Onboarding cards sliding past",
+          },
+        },
+      ],
+    },
+    {
+      type: "full",
+      ratio: 2400 / 1500,
+      cell: {
+        kind: "image",
+        src: "/images/townie/laptop.webp",
+        alt: "The sign-up screen on a laptop among wildflowers",
+      },
+    },
+    {
+      type: "full",
+      ratio: 2400 / 1500,
+      cell: {
+        kind: "image",
+        src: "/images/townie/onboarding-phones.webp",
+        alt: "Three onboarding screens on phones",
+      },
+    },
+    {
+      type: "full",
+      ratio: 2400 / 1500,
+      cell: {
+        kind: "image",
+        src: "/images/townie/events.webp",
+        alt: "The Events section on mobile and desktop",
+      },
+    },
+    {
+      type: "grid",
+      cells: [
+        {
+          ratio: 1280 / 1600,
+          kind: "image",
+          src: "/images/townie/poster-city-mouse.webp",
+          alt: "Poster reading City mouse? Nah",
+        },
+        {
+          ratio: 1280 / 1600,
+          kind: "image",
+          src: "/images/townie/phone-neighbors.webp",
+          alt: "The Neighbors screen on a phone in the grass",
+        },
+      ],
+    },
+    {
+      type: "full",
+      ratio: 1920 / 1200,
+      cell: {
+        kind: "video",
+        video: {
+          mp4: "/images/townie/film-09.mp4",
+          poster: "/images/townie/film-09-poster.jpg",
+          alt: "A Townie sticker on a car window next to social stories",
+        },
+      },
+    },
+    {
+      type: "full",
+      ratio: 2400 / 1464,
+      cell: {
+        kind: "image",
+        src: "/images/townie/tagline.webp",
+        alt: "The tagline Where town life happens with two mice",
+      },
+    },
+    {
+      type: "full",
+      ratio: 1920 / 1200,
+      cell: {
+        kind: "video",
+        video: {
+          mp4: "/images/townie/film-10.mp4",
+          poster: "/images/townie/film-10-poster.jpg",
+          alt: "Pages of the brandbook",
+        },
+      },
+    },
+    {
+      type: "full",
+      ratio: 1920 / 1200,
+      cell: {
+        kind: "video",
+        video: {
+          mp4: "/images/townie/film-11.mp4",
+          poster: "/images/townie/film-11-poster.jpg",
+          alt: "A town website scrolling on a laptop",
+        },
+      },
+    },
+    {
+      type: "full",
+      ratio: 2560 / 442,
+      cell: {
+        kind: "video",
+        video: {
+          mp4: "/images/townie/film-12.mp4",
+          poster: "/images/townie/film-12-poster.jpg",
+          alt: "The mouse with a TV, as a wide banner",
+        },
+      },
+    },
+  ],
+};
+
 const studies: Record<string, CaseStudy> = {
   luminar,
   estyl,
@@ -1953,6 +2286,7 @@ const studies: Record<string, CaseStudy> = {
   specialty,
   genie,
   volta,
+  townie,
 };
 
 export function getCase(slug: string): CaseStudy | undefined {
@@ -1980,7 +2314,7 @@ export const caseOrder: CaseMeta[] = [
   { slug: "estyl", name: "Estyl", done: true, preview: preview("estyl") },
   { slug: "volta", name: "Volta", done: true, preview: preview("volta") },
   { slug: "grail", name: "Grail", done: false },
-  { slug: "townie", name: "Townie", done: false },
+  { slug: "townie", name: "Townie", done: true, preview: preview("townie") },
   { slug: "genie", name: "Genie", done: true, preview: preview("genie") },
 ];
 

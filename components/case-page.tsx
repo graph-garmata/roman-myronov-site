@@ -163,11 +163,10 @@ function VideoCell({ video }: { video: CaseVideo }) {
         preload="metadata"
         aria-label={video.alt ?? ""}
       >
-        {/* MP4 first: Safari also takes WebM now, but its H.264 path is
+        {/* MP4 only: Safari also takes WebM now, but its H.264 path is
             the hardware-decoded one — VP9 can fall back to software on
             iPhones, which stalls and eats memory. */}
         {loaded && <source src={video.mp4} type="video/mp4" />}
-        {loaded && <source src={video.webm} type="video/webm" />}
       </video>
       {video.sound && (
         <button
