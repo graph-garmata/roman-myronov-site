@@ -24,6 +24,9 @@
   /* The Home hover's round window (see .home-window). */
   --window-y: 25.79vh;
   --window-r: 9.13vh;
+  --house-eaves: 31.7%;
+  --house-door-top: 68.4%;
+  --house-door-side: 42.2%; /* screen edge to door, either side */
 
   /* Type */
   --fs-heading: 52px;
@@ -859,7 +862,7 @@ a {
 }
 
 /* Archive's tab holds the corner: the clock stands above it, 10px clear of
-   its box. (Also with Projects open on mobile — see below.) */
+   its box. (On mobile it's the other way round — see below.) */
 .home.is-archive-active .clock {
   transform: translateY(calc(-1 * var(--fs-heading) - 20px));
 }
@@ -1197,10 +1200,16 @@ a {
     grid-column: 1 / span 3;
   }
 
-  /* No sideways-shifted name to stay under, so the clock keeps its column
-     and steps up above Archive's tab. */
-  .home.is-open .clock {
-    transform: translateY(calc(-1 * var(--fs-heading) - 20px));
+  /* No sideways-shifted name to stay under, so the clock keeps its corner
+     and Archive's tab stacks above it: clear of the clock's two lines (1.17
+     each), its boxes 10px apart. */
+  .home.is-open .clock,
+  .home.is-archive-active .clock {
+    transform: none;
+  }
+
+  .archive-tab {
+    margin-bottom: calc(2 * 1.17 * var(--fs-body) + 20px);
   }
 
   /* Archive takes the full width on mobile and the name clears upward, same
@@ -1661,10 +1670,10 @@ a {
     50% var(--wall),
     calc(100% - var(--wall)) var(--eaves),
     calc(100% - var(--wall)) calc(100% - var(--wall)),
-    57.8% calc(100% - var(--wall)),
-    57.8% var(--door),
-    42.2% var(--door),
-    42.2% calc(100% - var(--wall)),
+    calc(100% - var(--house-door-side)) calc(100% - var(--wall)),
+    calc(100% - var(--house-door-side)) var(--door),
+    var(--house-door-side) var(--door),
+    var(--house-door-side) calc(100% - var(--wall)),
     var(--wall) calc(100% - var(--wall)),
     var(--wall) var(--eaves),
     0% 0%
@@ -1696,23 +1705,47 @@ a {
   transition: transform 0.4s var(--ease), visibility 0s 0.4s;
 }
 
-/* Built while Home is hovered or focused, and held through its click. Hover-
-   capable pointers only: on touch the hover would stick after a tap. */
+/* Built while Home is hovered or focused, and held through its click — or
+   built by the tap itself on touch, where a hover would stick. */
+:root[data-going-home] .home-house {
+  --wall: var(--margin);
+  --eaves: var(--house-eaves);
+  --door: var(--house-door-top);
+  visibility: visible;
+  transition: clip-path 0.6s var(--ease), visibility 0s;
+}
+
+:root[data-going-home] .home-window {
+  visibility: visible;
+  transform: scale(1);
+  transition: transform 0.5s var(--ease) 0.15s, visibility 0s;
+}
+
 @media (hover: hover) {
-  .case-home--home:is(:hover, :focus-visible) ~ .home-house,
-  :root[data-going-home] .home-house {
+  .case-home--home:is(:hover, :focus-visible) ~ .home-house {
     --wall: var(--margin);
-    --eaves: 31.7%;
-    --door: 68.4%;
+    --eaves: var(--house-eaves);
+    --door: var(--house-door-top);
     visibility: visible;
     transition: clip-path 0.6s var(--ease), visibility 0s;
   }
 
-  .case-home--home:is(:hover, :focus-visible) ~ .home-window,
-  :root[data-going-home] .home-window {
+  .case-home--home:is(:hover, :focus-visible) ~ .home-window {
     visibility: visible;
     transform: scale(1);
     transition: transform 0.5s var(--ease) 0.15s, visibility 0s;
+  }
+}
+
+/* Mobile: a house for a tall screen, its window level with the lower, smaller
+   figure (19.23% down a 70.8vh image centred at 56%). */
+@media (max-width: 700px) {
+  :root {
+    --window-y: 34.22vh;
+    --window-r: 8.2vh;
+    --house-eaves: 20%;
+    --house-door-top: 78%;
+    --house-door-side: 33%;
   }
 }
 

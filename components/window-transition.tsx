@@ -13,12 +13,15 @@ import {
 } from "@/components/preloader";
 
 // Timeline, in seconds:
+//  0. On a tap (or a keyboard press) there was no hover to build the house:
+//     it goes up first.
 //  1. The face's pattern opens inside the house's window, sector by sector,
 //     clockwise — the preloader's sweep, at the window's size.
 //  2. The route commits, unseen. The old page stays up as a still.
 //  3. The window widens from there into a mask over the whole screen, Home
 //     showing through it, while the pattern shrinks onto the figure's face.
 //  4. A short fade hands over to the real (textured) face underneath.
+const BUILD = 0.5;
 const STAGGER = 0.05;
 const RAY_DUR = 0.28;
 const RAY_LAG = 0.06; // each black ray follows its white ground
@@ -34,11 +37,10 @@ const MAX_DECODE = 400; // ms
 // Home's own images, fetched during the sweep so they're there on arrival.
 const ASSETS = ["/images/figure-cutout.webp", "/images/sky/sky.webp"];
 
-/** Needs View Transitions (to show both pages at once) and a pointer that
- *  hovers (the house is a hover). Everything else keeps the curtain. */
+/** Needs View Transitions, to show both pages at once. Without them, or with
+ *  reduced motion, the curtain plays instead. */
 export const canOpenWindow = () =>
   "startViewTransition" in document &&
-  window.matchMedia("(hover: hover)").matches &&
   !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
@@ -63,6 +65,9 @@ export default function WindowTransition({
     const root = rootRef.current;
     if (!root) return;
     const html = document.documentElement;
+    const house = document.querySelector(".home-window");
+    const built = !!house && getComputedStyle(house).visibility === "visible";
+    const lead = built ? 0 : BUILD;
     html.dataset.goingHome = ""; // holds the house up if the pointer leaves
     ASSETS.forEach((src) => {
       new Image().src = src;
@@ -106,14 +111,21 @@ export default function WindowTransition({
           const cx = b.left + r;
           const cy = b.top + r;
           const W = window.innerWidth;
-          const H = window.innerHeight;
+          // The transition's own box also spans the browser's bars, where the
+          // page may be showing less. On Android the address bar is on top, so
+          // the page starts that much lower in it.
+          const H = Math.max(
+            window.innerHeight,
+            parseFloat(getComputedStyle(html, "::view-transition").height) || 0
+          );
+          const top = /Android/.test(navigator.userAgent) ? H - window.innerHeight : 0;
           const cover =
-            Math.hypot(Math.max(face.cx, W - face.cx), Math.max(face.cy, H - face.cy)) + 2;
+            Math.hypot(Math.max(face.cx, W - face.cx), Math.max(face.cy, H - face.cy)) + 2 + top;
           html.animate(
             {
               clipPath: [
-                `circle(${r}px at ${cx}px ${cy}px)`,
-                `circle(${cover}px at ${face.cx}px ${face.cy}px)`,
+                `circle(${r}px at ${cx}px ${cy + top}px)`,
+                `circle(${cover}px at ${face.cx}px ${face.cy + top}px)`,
               ],
             },
             {
@@ -153,13 +165,13 @@ export default function WindowTransition({
     const t0 = performance.now();
     const tick = (now: number) => {
       const e = (now - t0) / 1000;
-      if (e >= SWEEP_END + HOLD) return finishSweep();
-      draw(e);
+      if (e >= lead + SWEEP_END + HOLD) return finishSweep();
+      draw(e - lead);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     // Frames stall in a background tab; never let navigation hang on them.
-    const fallback = setTimeout(finishSweep, (SWEEP_END + HOLD) * 1000 + 400);
+    const fallback = setTimeout(finishSweep, (lead + SWEEP_END + HOLD) * 1000 + 400);
 
     return () => {
       cancelAnimationFrame(raf);
