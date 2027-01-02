@@ -21,6 +21,10 @@
 
   --ease: cubic-bezier(0.65, 0, 0.15, 1);
 
+  /* The Home hover's round window (see .home-window). */
+  --window-y: 25.79vh;
+  --window-r: 9.13vh;
+
   /* Type */
   --fs-heading: 52px;
   --fs-body: 18px;
@@ -71,10 +75,11 @@
   background: #ffffff;
 }
 
-/* Word transition (components/word-transition.tsx): arriving at About/Dump.
-   Above the curtain, which retracts unseen beneath it. The word is an SVG
-   stretched (non-uniformly) to fill the viewport; the two wrappers carry the
-   grow-in (pinned right) and squeeze-out (pinned left) separately. */
+/* Word transition (components/word-transition.tsx): arriving at About, Dump
+   or a case. Above the curtain, which retracts unseen beneath it. The letters
+   are placed every frame by the component, starting and ending at the
+   header size set here; the rect is the page's colour, spreading
+   from the edge the word started on (origin set inline). */
 .word-transition {
   position: fixed;
   inset: 0;
@@ -82,35 +87,29 @@
   background: #000000;
   overflow: hidden;
   pointer-events: auto;
+  padding: var(--margin);
+  font-size: var(--fs-heading);
 }
 
-.word-transition__out,
-.word-transition__in {
-  position: absolute;
-  inset: 0;
-  will-change: transform;
+@media (max-width: 700px) {
+  .word-transition {
+    --margin: 8px;
+    --fs-heading: 32px;
+  }
 }
 
-.word-transition__out {
-  transform-origin: left center;
-}
-
-.word-transition__in {
-  transform-origin: right center;
-  transform: scaleX(0);
-}
-
-.word-transition__in svg {
+.word-transition svg {
   display: block;
   width: 100%;
   height: 100%;
+  overflow: visible; /* the word slides out past the margins */
+  fill: #ffffff;
 }
 
 .word-transition__rect {
   position: absolute;
   inset: 0;
-  transform: scaleX(0);
-  transform-origin: right center;
+  transform: scaleY(0);
   will-change: transform;
 }
 
@@ -174,9 +173,8 @@ a {
    Home — full-screen grid layout
    ============================================================ */
 .home {
-  /* Wider than the site's 10px: the grid holds the label *text*, and each
-     box's 5px outside stroke (see .hl) reaches out to the usual 10px edge. */
-  --margin: 15px;
+  /* The site's usual --margin holds the label *text*; each box's 5px
+     outside stroke (see .hl) reaches past it, to 5px from the edge. */
   position: fixed;
   inset: 0;
   padding: var(--margin);
@@ -258,7 +256,7 @@ a {
   transform: scaleX(0);
 }
 
-/* Stacked label boxes — the intro's rows and the nav's tabs. Their 5px
+/* Stacked label boxes — the intro's rows, the clock's and the nav's tabs. Their 5px
    outside strokes overlap the next line by 5px, and the capitals' tops
    sit only ~0.11em (3.5px at 32px) below the line's edge: drawn row by row,
    a box covers either the capitals below it or the descenders above it.
@@ -266,11 +264,13 @@ a {
    (::before, z -1) paints beneath every word, and neither is cut. Same as
    the cases list (.cases). */
 .intro,
+.clock,
 .nav ul {
   isolation: isolate;
 }
 
 .intro .hl,
+.clock .hl,
 .nav .nav__link,
 .nav .nav__toggle {
   isolation: auto;
@@ -440,7 +440,7 @@ a {
 .nav__link .roll,
 .nav__toggle .roll,
 .cases__item .roll,
-.contact-cta__privacy .roll {
+.colophon__privacy .roll {
   height: 1.12em;
   margin-bottom: -0.12em;
 }
@@ -448,7 +448,7 @@ a {
 .nav__link .roll__inner,
 .nav__toggle .roll__inner,
 .cases__item .roll__inner,
-.contact-cta__privacy .roll__inner {
+.colophon__privacy .roll__inner {
   gap: 0.05em;
   transform: translateY(-1.05em);
 }
@@ -629,6 +629,36 @@ a {
   transition-duration: 0.55s;
 }
 
+/* --- Archive's tab: the bottom-left corner, sliding in from the left edge
+   after the cases while Projects is open (or Archive itself is), and
+   hidden once parked — same language as .cases li. --- */
+.archive-tab {
+  position: relative;
+  left: calc(-100% - var(--margin) - 5px);
+  grid-column: 1 / span 2;
+  grid-row: 3;
+  align-self: end;
+  justify-self: start;
+  display: flex;
+  font-size: var(--fs-heading);
+  line-height: 1;
+  letter-spacing: var(--track);
+  visibility: hidden;
+  transition: left 0.4s var(--ease), visibility 0s linear 0.4s;
+}
+
+.home.is-open .archive-tab,
+.home.is-archive-active .archive-tab {
+  left: 0;
+  visibility: visible;
+  transition: left 0.65s var(--ease) 0.3s, visibility 0s linear;
+}
+
+/* Already at the edge: its × only widens the box to the right. */
+.archive-tab .nav__toggle.is-open {
+  left: 0;
+}
+
 /* A locked tab (lib/wip.ts): a plain button in the link's box, no roll. */
 .nav__wip {
   appearance: none;
@@ -669,6 +699,16 @@ a {
   .nav__wip:hover .nav__wip-note {
     clip-path: inset(-5px);
   }
+}
+
+/* In the left corner the note has to open to the right instead. */
+.archive-tab .nav__wip-note {
+  right: auto;
+  left: calc(100% + 20px);
+}
+
+.archive-tab .nav__wip:not(:hover, :focus-visible, .is-noted) .nav__wip-note {
+  clip-path: inset(-5px calc(100% + 5px) -5px -5px);
 }
 
 /* --- Hover roll effect (nav items + cases) --- */
@@ -818,6 +858,12 @@ a {
   transform: translateX(var(--shift-2col));
 }
 
+/* Archive's tab holds the corner: the clock stands above it, 10px clear of
+   its box. (Also with Projects open on mobile — see below.) */
+.home.is-archive-active .clock {
+  transform: translateY(calc(-1 * var(--fs-heading) - 20px));
+}
+
 .colophon {
   grid-column: 6 / span 1;
   grid-row: 3;
@@ -830,7 +876,7 @@ a {
   transition: transform 0.6s var(--ease);
 }
 
-/* The colophon's box fills its whole column (mark pinned right). */
+/* The colophon's box fills its whole column (Privacy pinned right). */
 .colophon.hl {
   width: auto;
 }
@@ -840,18 +886,19 @@ a {
   flex-direction: column;
 }
 
-.colophon__mark {
-  display: block;
+.colophon__privacy {
+  /* The roll's lines are 1em tall against the copy's 1.17: half the
+     difference lower puts both on one baseline. */
+  position: relative;
+  top: 0.085em;
   flex-shrink: 0;
-  opacity: 0;
-  /* Fades in once the colophon's box has drawn in. */
-  transition: opacity 0.6s ease 0.75s;
+  color: inherit;
+  text-decoration: none;
 }
 
-.home.is-loaded .colophon__mark {
-  opacity: 1;
+.colophon__privacy:hover .roll__inner {
+  transform: translateY(0);
 }
-
 
 /* --- Sky (components/cloud-sky.tsx) — the plain gradient, fitted like the
    canvas above it (cover, then zoomed by SKY_ZOOM = 1.15) so the canvas
@@ -1063,8 +1110,8 @@ a {
 .contact-cta__email {
   height: 1.1em;
   padding-right: 0.04em;
-  /* Never wider than leaves room for the Privacy link on its line: the
-     ~10.1em run plus the link's ~90px, between the margins. */
+  /* Sized to keep ~90px free at the right of its ~10.1em run (where the
+     Privacy link sat before it moved to the colophon). */
   font-size: min(9vw, 156px, calc((100vw - 2 * var(--margin) - 90px) / 10.1));
   line-height: 1;
   letter-spacing: -0.04em;
@@ -1081,25 +1128,6 @@ a {
   transform: translateY(0);
 }
 
-/* Plain copy, no box: pinned to the content's bottom-right corner, its
-   foot on the same line as the email box's. */
-.contact-cta__privacy {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  font-size: var(--fs-body);
-  line-height: 1;
-  letter-spacing: var(--track);
-  color: #000000;
-  text-decoration: none;
-}
-
-.contact-cta__privacy:hover .roll__inner {
-  transform: translateY(0);
-}
-
-
-
 /* ============================================================
    Home — mobile (same grid tokens as .about's mobile breakpoint:
    5 columns, 8/20 margin/gutter, 32px heading).
@@ -1112,7 +1140,7 @@ a {
    ============================================================ */
 @media (max-width: 700px) {
   .home {
-    --margin: 13px; /* 8px to the outer edge of the label boxes' stroke */
+    --margin: 8px; /* text edge; the boxes' stroke ends 3px from the screen */
     --gutter: 20px;
     --fs-heading: 32px;
     --columns: 5;
@@ -1155,8 +1183,8 @@ a {
 
   /* The email is set like the "Any inquiries?" label above it, the two
      reading as one block (as on About's mobile footer) — both a touch
-     under the heading size where that's what leaves the Privacy link room
-     on the email's line (its ~10.3em run plus ~80px). */
+     under the heading size where that's what keeps ~80px free at the
+     right of the email's ~10.3em run. */
   .contact-cta__label,
   .contact-cta__email {
     font-size: min(var(--fs-heading), calc((100vw - 2 * var(--margin) - 80px) / 10.3));
@@ -1164,14 +1192,15 @@ a {
   }
 
   /* "Local Time" on one row — a single 5-col column is too narrow for it.
-     The box still hugs its copy (.hl is fit-content). */
+     The boxes still hug their copy (.hl is fit-content). */
   .clock {
     grid-column: 1 / span 3;
   }
 
-  /* No sideways-shifted name to stay under, so the clock holds its spot. */
+  /* No sideways-shifted name to stay under, so the clock keeps its column
+     and steps up above Archive's tab. */
   .home.is-open .clock {
-    transform: translateX(0);
+    transform: translateY(calc(-1 * var(--fs-heading) - 20px));
   }
 
   /* Archive takes the full width on mobile and the name clears upward, same
@@ -1277,11 +1306,6 @@ a {
      scroller's overflow:hidden clips them while parked off-screen. */
   transform: translateX(110%);
   transition: transform 0.5s var(--ease);
-}
-
-/* Static page — no load-sequence to wait on, so the mark just shows. */
-.archive .colophon__mark {
-  opacity: 1;
 }
 
 @media (max-width: 700px) {
@@ -1607,6 +1631,110 @@ a {
 
 .case-home__arrow-icon path:nth-child(2) {
   transition-duration: 0.55s;
+}
+
+/* Home's hover: the screen turns into a house. A full-screen sheet inverts
+   everything behind it, with the house cut out of it (evenodd: the screen's
+   rectangle, then the house), so only the sky, the margins and the door flip.
+   At rest the house is the whole screen with a flat roof and no door, so the
+   sheet is empty; on hover the eaves drop, the walls step in to the margins
+   and the door rises. Both states keep the same points so they interpolate. */
+.home-house {
+  --wall: 0px;
+  --eaves: 0%;
+  --door: 100%;
+  position: fixed;
+  inset: 0;
+  z-index: 9; /* under .case-home */
+  background: #ffffff;
+  mix-blend-mode: difference;
+  pointer-events: none;
+  visibility: hidden;
+  clip-path: polygon(
+    evenodd,
+    0% 0%,
+    100% 0%,
+    100% 100%,
+    0% 100%,
+    0% 0%,
+    var(--wall) var(--eaves),
+    50% var(--wall),
+    calc(100% - var(--wall)) var(--eaves),
+    calc(100% - var(--wall)) calc(100% - var(--wall)),
+    57.8% calc(100% - var(--wall)),
+    57.8% var(--door),
+    42.2% var(--door),
+    42.2% calc(100% - var(--wall)),
+    var(--wall) calc(100% - var(--wall)),
+    var(--wall) var(--eaves),
+    0% 0%
+  );
+  transition: clip-path 0.6s var(--ease), visibility 0s 0.6s;
+}
+
+/* The house's round window, level with the figure's face on Home (--window-y:
+   the face's height within .figure, 19.23% down a 78.67vh image centred on
+   the screen). */
+.home-window,
+.window-transition {
+  position: fixed;
+  top: var(--window-y);
+  left: 50%;
+  width: calc(2 * var(--window-r));
+  height: calc(2 * var(--window-r));
+  margin: calc(-1 * var(--window-r)) 0 0 calc(-1 * var(--window-r));
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.home-window {
+  z-index: 9;
+  background: #ffffff;
+  mix-blend-mode: difference;
+  visibility: hidden;
+  transform: scale(0);
+  transition: transform 0.4s var(--ease), visibility 0s 0.4s;
+}
+
+/* Built while Home is hovered or focused, and held through its click. Hover-
+   capable pointers only: on touch the hover would stick after a tap. */
+@media (hover: hover) {
+  .case-home--home:is(:hover, :focus-visible) ~ .home-house,
+  :root[data-going-home] .home-house {
+    --wall: var(--margin);
+    --eaves: 31.7%;
+    --door: 68.4%;
+    visibility: visible;
+    transition: clip-path 0.6s var(--ease), visibility 0s;
+  }
+
+  .case-home--home:is(:hover, :focus-visible) ~ .home-window,
+  :root[data-going-home] .home-window {
+    visibility: visible;
+    transform: scale(1);
+    transition: transform 0.5s var(--ease) 0.15s, visibility 0s;
+  }
+}
+
+/* The face's pattern, filling the window on click (window-transition.tsx).
+   Above everything, on the old page and then on Home. */
+.window-transition {
+  z-index: 10000;
+  overflow: hidden;
+}
+
+.window-transition svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The old page holds still and Home opens over it: no crossfade. Only
+   window-transition.tsx starts view transitions. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 /* --- Bottom Previous/Next: reuse .case-home visuals, mirrored position --- */

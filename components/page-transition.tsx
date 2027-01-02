@@ -9,7 +9,8 @@ import {
   useState,
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import WordTransition from "@/components/word-transition";
+import WindowTransition, { canOpenWindow } from "@/components/window-transition";
+import WordTransition, { type Corner } from "@/components/word-transition";
 import { caseOrder } from "@/lib/cases";
 
 // "custom": a page's own cover animation is playing (see usePageCover).
@@ -17,7 +18,16 @@ import { caseOrder } from "@/lib/cases";
 // the already-black screen, and takes over from there.
 // "word": arriving at a named page — once the screen is black (by either
 // cover) the page's name plays instead of the curtain's reveal.
-type Phase = "idle" | "covering" | "custom" | "covered" | "word" | "revealing";
+// "window": going Home by its button — the house's round window opens onto
+// Home, with no cover at all (components/window-transition).
+type Phase =
+  | "idle"
+  | "covering"
+  | "custom"
+  | "covered"
+  | "word"
+  | "window"
+  | "revealing";
 
 // Pages that arrive through their name (components/word-transition) rather
 // than the curtain. `color` is the page's own background, which the
@@ -36,6 +46,24 @@ function wordPageFor(pathname: string): WordPage | null {
   const slug = pathname.match(/^\/case\/([^/]+)\/?$/)?.[1];
   const c = slug ? caseOrder.find((x) => x.slug === slug) : undefined;
   return c ? { label: c.name, color: CASE_COLOR } : null;
+}
+
+/** The screen corner nearest the clicked link. A link centred on an axis is
+ *  near neither side, so there the pointer decides. */
+const DEFAULT_CORNER: Corner = { x: "right", y: "bottom" };
+function cornerNear(link: Element, e: MouseEvent): Corner {
+  const box = link.getBoundingClientRect();
+  const side = (start: number, end: number, pointer: number, size: number) => {
+    // Only the part on screen counts.
+    const middle = (Math.max(0, start) + Math.min(size, end)) / 2;
+    const centred = Math.abs(middle - size / 2) < size * 0.05;
+    // Keyboard activation (detail 0) has no pointer position.
+    return (centred && e.detail > 0 ? pointer : middle) < size / 2;
+  };
+  return {
+    x: side(box.left, box.right, e.clientX, window.innerWidth) ? "left" : "right",
+    y: side(box.top, box.bottom, e.clientY, window.innerHeight) ? "top" : "bottom",
+  };
 }
 
 /** A page's own cover: start it and return a promise that resolves once the
@@ -85,12 +113,14 @@ export default function PageTransitionProvider({
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
   const [word, setWord] = useState<WordPage | null>(null);
+  const [corner, setCorner] = useState<Corner>(DEFAULT_CORNER);
 
   const navigate = useCallback(
-    (href: string, isLight = false) => {
+    (href: string, isLight = false, from = DEFAULT_CORNER) => {
       if (phase !== "idle") return;
       pendingHref.current = href;
       setWord(wordPageFor(new URL(href, window.location.href).pathname));
+      setCorner(from);
       setLight(isLight);
       setPhase("covering");
     },
@@ -105,6 +135,19 @@ export default function PageTransitionProvider({
       router.push(href);
     }
   }, [router]);
+
+  // For the window transition, which needs to know when Home is in the DOM.
+  const onLanded = useRef<(() => void) | null>(null);
+  const commitAndLand = useCallback(
+    () =>
+      new Promise<void>((resolve) => {
+        onLanded.current = resolve;
+        setTimeout(resolve, 3000); // never hang on a route that won't commit
+        commit();
+      }),
+    [commit]
+  );
+  const toIdle = useCallback(() => setPhase("idle"), []);
 
   // Screen is black: hand over to the page's name if it has one, else go.
   const covered = useCallback(() => {
@@ -132,12 +175,17 @@ export default function PageTransitionProvider({
     if (phase === "word") {
       // WordTransition commits when it ends; this only guards a stalled tab
       // or a route that never commits.
-      const t1 = setTimeout(commit, 2000);
-      const t2 = setTimeout(() => setPhase("idle"), 5000);
+      const t1 = setTimeout(commit, 4000);
+      const t2 = setTimeout(() => setPhase("idle"), 7000);
       return () => {
         clearTimeout(t1);
         clearTimeout(t2);
       };
+    }
+    if (phase === "window") {
+      // WindowTransition ends itself; this only guards a stalled tab.
+      const t = setTimeout(() => setPhase("idle"), 8000);
+      return () => clearTimeout(t);
     }
     if (phase === "covered") {
       commit();
@@ -158,6 +206,8 @@ export default function PageTransitionProvider({
     if (prevPathname.current !== pathname) {
       prevPathname.current = pathname;
       pendingHref.current = null;
+      onLanded.current?.();
+      onLanded.current = null;
       setPhase((p) =>
         p === "word" ? "idle" : p === "covering" || p === "covered" ? "revealing" : p
       );
@@ -196,11 +246,19 @@ export default function PageTransitionProvider({
       e.preventDefault();
       e.stopPropagation();
       if (phaseRef.current !== "idle") return;
+      if (anchor.classList.contains("case-home--home") && canOpenWindow()) {
+        pendingHref.current = href;
+        router.prefetch(href);
+        setPhase("window");
+        return;
+      }
+      const from = cornerNear(anchor, e);
       const custom = coverRef.current?.(href);
       if (custom) {
         const wordPage = wordPageFor(url.pathname);
         pendingHref.current = href;
         setWord(wordPage);
+        setCorner(from);
         setLight(false);
         setPhase("custom");
         custom.then(() => {
@@ -210,7 +268,7 @@ export default function PageTransitionProvider({
         return;
       }
       // Home's Contact takeover is light — wipe white for it.
-      navigate(href, url.searchParams.get("contact") === "1");
+      navigate(href, url.searchParams.get("contact") === "1", from);
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
@@ -220,7 +278,7 @@ export default function PageTransitionProvider({
     <NavigateContext.Provider value={navigate}>
       <CoverContext.Provider value={coverRef}>{children}</CoverContext.Provider>
       <div
-        className={`curtain${phase !== "idle" && phase !== "custom" && phase !== "word" ? ` curtain--${phase}` : ""}${light ? " curtain--light" : ""}`}
+        className={`curtain${phase !== "idle" && phase !== "custom" && phase !== "word" && phase !== "window" ? ` curtain--${phase}` : ""}${light ? " curtain--light" : ""}`}
         onTransitionEnd={handleTransitionEnd}
         aria-hidden
       />
@@ -228,7 +286,15 @@ export default function PageTransitionProvider({
           beneath it. Commits the route once the page's colour fills the
           screen, and unmounts when the new route lands. */}
       {phase === "word" && word && (
-        <WordTransition label={word.label} color={word.color} onDone={commit} />
+        <WordTransition
+          label={word.label}
+          color={word.color}
+          from={corner}
+          onDone={commit}
+        />
+      )}
+      {phase === "window" && (
+        <WindowTransition commit={commitAndLand} onDone={toIdle} />
       )}
     </NavigateContext.Provider>
   );

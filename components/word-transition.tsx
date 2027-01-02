@@ -1,191 +1,232 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import { glyphs, UNITS_PER_EM } from "@/lib/glyphs";
 
-// The motion ("word transition" reference clip):
-//  1. The page name, white on black and stretched to fill the whole
-//     viewport, grows in from the right edge (a sliver → full width).
-//  2. A rectangle in the destination page's own colour grows in from the
-//     right, squeezing the word into the left edge until it's gone and the
-//     screen is the new page's ground.
-// The two are one continuous movement, timed by a single speed curve (the
-// hand-drawn speed graph): a fast burst for the grow-in, a slow — never
-// stopped — trough where one hands over to the other, and a second burst for
-// the squeeze-out. Points are (time, speed), both normalised.
-const TOTAL = 1.0; // seconds
-const SPEED: [number, number][] = [
-  [0, 0], [0.034, 0.077], [0.08, 0.205], [0.098, 0.325], [0.108, 0.632],
-  [0.119, 0.838], [0.13, 0.923], [0.145, 0.937], [0.17, 0.906],
-  [0.193, 0.752], [0.214, 0.598], [0.246, 0.462], [0.289, 0.359],
-  [0.342, 0.256], [0.416, 0.179], [0.48, 0.145], [0.538, 0.14],
-  [0.597, 0.15], [0.639, 0.179], [0.713, 0.274], [0.788, 0.436],
-  [0.814, 0.615], [0.841, 0.821], [0.862, 0.94], [0.904, 1], [0.931, 0.966],
-  [0.942, 0.855], [0.947, 0.632], [0.95, 0.376], [0.958, 0.256],
-  [0.973, 0.188], [1, 0.094],
-];
-// Handover point: the trough between the two bursts (its slowest moment).
-const SPLIT_T = 0.538;
+// The motion: the page name slides into one corner at header size (the one
+// nearest the link that was clicked), then streams to the opposite corner,
+// every letter stretching across the screen on its way. There the whole word
+// lands and slides off the edge: the arrival, played backwards.
+//
+// It's one wave, not a sequence: each letter makes a single long move and the
+// next follows slightly behind, so most of the word is in flight at once. A
+// letter's right edge and the next one's left edge are the same moving line,
+// which keeps them side by side without overlapping. Within a letter, height
+// runs ahead of width while growing and behind it while shrinking. The
+// letter facing the far corner leads: the first when heading left, the last
+// when heading right.
+//
+// It all plays inside the page's margins (the overlay's padding), so the word
+// starts and lands where the pages' own type sits, never on the screen's edge.
+const RISE = 0.3; // seconds: the word sliding into its corner, and out at the end
+const START = 0.2; // seconds: the wave sets off as the rise settles
+const TRAVEL = 0.5; // seconds: one edge's move from corner to corner
+// Seconds between one letter and the next. Smaller = more letters sharing the
+// screen; larger = each fills more of it, but they start to take turns.
+const OFFSET = 0.15;
+const AXIS_OFFSET = 0.2; // seconds between a letter's height and its width
+// Long names tighten the offset so the wave's tail never outlasts this.
+const MAX_OFFSETS = 1.375; // seconds
 
-// Integrates SPEED into distance-travelled, then turns each half into a CSS
-// linear() easing (sampled evenly in time) for its own animation. Each half
-// is renormalised to 0→1, so the grow-in finishes exactly as the squeeze
-// starts, at the same (slow) speed.
-function buildEasings(samples = 48) {
-  const speedAt = (t: number) => {
-    let i = 1;
-    while (i < SPEED.length - 1 && SPEED[i][0] < t) i++;
-    const [t0, v0] = SPEED[i - 1];
-    const [t1, v1] = SPEED[i];
-    return v0 + ((v1 - v0) * (t - t0)) / (t1 - t0 || 1);
-  };
-  const N = 2000;
-  const dist = [0];
-  for (let k = 1; k <= N; k++) {
-    const a = speedAt((k - 1) / N);
-    const b = speedAt(k / N);
-    dist.push(dist[k - 1] + (a + b) / 2 / N);
-  }
-  const at = (t: number) => dist[Math.round(t * N)] / dist[N];
-  const easing = (from: number, to: number) => {
-    const d0 = at(from);
-    const d1 = at(to);
-    const stops = Array.from({ length: samples + 1 }, (_, k) =>
-      ((at(from + ((to - from) * k) / samples) - d0) / (d1 - d0)).toFixed(4)
-    );
-    return `linear(${stops.join(", ")})`;
-  };
-  return { inEase: easing(0, SPLIT_T), outEase: easing(SPLIT_T, 1) };
-}
+const GROUND = "#000000"; // the overlay's own colour, as in .word-transition
 
-const IN_DUR = TOTAL * SPLIT_T;
-const OUT_START = IN_DUR;
-const OUT_DUR = TOTAL - IN_DUR;
-// Fallbacks for browsers without linear() (pre-2023): close enough curves.
-const IN_EASE_FALLBACK = "cubic-bezier(0.3, 0.6, 0.2, 1)";
-const OUT_EASE_FALLBACK = "cubic-bezier(0.8, 0, 0.6, 1)";
+const TRACKING_EM = -0.03; // --track, as in the site's headers
 
-// Tracking from the AE comp (-46, i.e. thousandths of an em); only the
-// size:tracking proportion matters, since the word is stretched to fit.
-const TRACKING_EM = -0.046;
-const SIZE = 100; // reference size the measurements are taken at
+const clamp = (x: number) => Math.min(1, Math.max(0, x));
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const easeOut = (t: number) => 1 - Math.pow(1 - t, 4);
+const easeInOut = (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - 8 * (1 - t) ** 4);
 
-// Lays the word out at SIZE with the tracking applied per glyph (SVG
-// letter-spacing isn't reliable across browsers): each glyph starts at the
-// measured advance of the text before it — kerning included — plus the
-// accumulated tracking. The box runs from the first glyph's ink left to the
-// last glyph's ink right, and from the cap line down to the baseline — so
-// stretched to the viewport, the caps touch the top edge and the baseline
-// sits on the bottom one, descenders and overshoots falling just outside.
-function layout(label: string, fontFamily: string) {
+// A letter's ink box, in ems: x from the word's left ink edge, y from the
+// baseline (up and down both positive). `bearing` is pen origin → ink left.
+type Glyph = {
+  char: string;
+  path: string | null; // null: not in lib/glyphs, drawn as live text instead
+  left: number;
+  right: number;
+  up: number;
+  down: number;
+  bearing: number;
+};
+
+// Shapes come from lib/glyphs; only the spacing (advances and kerning) is
+// measured from the font itself.
+function measure(label: string, fontFamily: string): Glyph[] {
   const ctx = document.createElement("canvas").getContext("2d");
-  if (!ctx || !label) return null;
-  ctx.font = `400 ${SIZE}px ${fontFamily}`;
+  if (!ctx) return [];
+  ctx.font = `400 ${UNITS_PER_EM}px ${fontFamily}`;
   const chars = Array.from(label);
-  const xs = chars.map(
-    (_, i) => ctx.measureText(chars.slice(0, i).join("")).width + i * TRACKING_EM * SIZE
-  );
-  const first = ctx.measureText(chars[0]);
-  const lastChar = ctx.measureText(chars[chars.length - 1]);
-  const left = xs[0] - first.actualBoundingBoxLeft;
-  const right = xs[xs.length - 1] + lastChar.actualBoundingBoxRight;
-  const cap = ctx.measureText("H").actualBoundingBoxAscent;
-  if (!(right > left) || !cap) return null;
-  return { xs: xs.map((x) => x.toFixed(2)).join(" "), viewBox: `${left} ${-cap} ${right - left} ${cap}` };
+  const list = chars.flatMap((char, i) => {
+    const m = ctx.measureText(char);
+    const [box, path] = glyphs[char] ?? [
+      [
+        -m.actualBoundingBoxLeft,
+        -m.actualBoundingBoxDescent,
+        m.actualBoundingBoxRight,
+        m.actualBoundingBoxAscent,
+      ],
+      null,
+    ];
+    const [x0, y0, x1, y1] = box.map((v) => v / UNITS_PER_EM);
+    if (!(x1 > x0) || !(y1 > y0)) return []; // spaces only leave a gap
+    // Advance of everything up to and including this letter, less its own:
+    // that keeps the kerning with the letter before it.
+    const pen =
+      (ctx.measureText(chars.slice(0, i + 1).join("")).width - m.width) / UNITS_PER_EM +
+      i * TRACKING_EM;
+    return [{ char, path, left: pen + x0, right: pen + x1, up: y1, down: -y0, bearing: x0 }];
+  });
+  const start = list[0]?.left ?? 0;
+  return list.map((g) => ({ ...g, left: g.left - start, right: g.right - start }));
 }
+
+/** The corner the word starts in; it ends in the opposite one. */
+export type Corner = { x: "left" | "right"; y: "top" | "bottom" };
 
 /**
  * WordTransition — full-screen overlay for arriving at a named page (About,
- * Dump). Starts black, so it picks up seamlessly from whatever blacked the
- * screen out (the eye's blackout or the curtain), and ends fully in `color`,
- * the destination's own background, so lifting it reveals the page with no
- * seam. `onDone` fires once that colour covers the screen.
+ * Dump, a case). Starts black, so it picks up seamlessly from whatever
+ * blacked the screen out (the eye's blackout or the curtain), and ends fully
+ * in `color`, the destination's own background, so lifting it reveals the
+ * page with no seam. `onDone` fires once that colour covers the screen.
  */
 export default function WordTransition({
   label,
   color,
+  from,
   onDone,
 }: {
   label: string;
   color: string;
+  from: Corner;
   onDone: () => void;
 }) {
-  const inRef = useRef<HTMLDivElement>(null);
-  const outRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
   const rectRef = useRef<HTMLDivElement>(null);
   const done = useRef(onDone);
   done.current = onDone;
-  const [fit, setFit] = useState<{ xs: string; viewBox: string; fontFamily: string } | null>(
-    null
-  );
+  const { x: fromX, y: fromY } = from;
 
   useEffect(() => {
-    const fontFamily = getComputedStyle(document.body).fontFamily;
-    const m = layout(label, fontFamily);
-    setFit(m ? { ...m, fontFamily } : { xs: "0", viewBox: "0 -70 250 70", fontFamily });
-  }, [label]);
-
-  useEffect(() => {
-    if (!fit) return;
-    const word = inRef.current;
-    const wordOut = outRef.current;
+    const root = rootRef.current;
+    const svg = svgRef.current;
     const rect = rectRef.current;
-    if (!word || !wordOut || !rect) return;
-    const ms = (s: number) => s * 1000;
-    const linear = CSS.supports("animation-timing-function", "linear(0, 1)");
-    const { inEase, outEase } = linear
-      ? buildEasings()
-      : { inEase: IN_EASE_FALLBACK, outEase: OUT_EASE_FALLBACK };
-    const anims = [
-      word.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], {
-        duration: ms(IN_DUR),
-        easing: inEase,
-        fill: "both",
-      }),
-      // The word squeezes to the left exactly as fast as the rectangle
-      // grows from the right — same timing, mirrored — so the two always
-      // meet edge to edge.
-      wordOut.animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], {
-        delay: ms(OUT_START),
-        duration: ms(OUT_DUR),
-        easing: outEase,
-        fill: "both",
-      }),
-      rect.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], {
-        delay: ms(OUT_START),
-        duration: ms(OUT_DUR),
-        easing: outEase,
-        fill: "both",
-      }),
-    ];
+    if (!root || !svg || !rect) return;
+
+    const style = getComputedStyle(root);
+    const fs = parseFloat(style.fontSize);
+    const margin = parseFloat(style.paddingTop);
+    const letters = measure(label, style.fontFamily);
+    const n = letters.length;
+    const wordWidth = Math.max(0, ...letters.map((g) => g.right)) * fs;
+    const ascent = Math.max(0, ...letters.map((g) => g.up)) * fs;
+    const descent = Math.max(0, ...letters.map((g) => g.down)) * fs;
+
+    const shapes = letters.map((g) => {
+      const el = document.createElementNS("http://www.w3.org/2000/svg", g.path ? "path" : "text");
+      if (g.path) el.setAttribute("d", g.path);
+      else {
+        el.textContent = g.char;
+        el.setAttribute("font-size", String(UNITS_PER_EM));
+      }
+      el.setAttribute("visibility", "hidden");
+      svg.appendChild(el);
+      return el;
+    });
+
+    const offset = Math.min(OFFSET, MAX_OFFSETS / (n + 1));
+    const landed = START + n * offset + AXIS_OFFSET * 2 + TRAVEL;
+    // Overlaps the landing exactly as the wave overlaps the rise.
+    const leave = landed - (RISE - START);
+    // The page's colour follows the word out, from the opposite edge. It gets
+    // to the word's own strip only once the word has gone.
+    const total = leave + (color === GROUND ? RISE : TRAVEL);
+
+    const draw = (time: number) => {
+      // The svg's box: the screen less its margins.
+      const W = root.clientWidth - margin * 2;
+      const H = root.clientHeight - margin * 2;
+      const edge = (at: number) => easeInOut(clamp((time - START - at) / TRAVEL));
+      // Off the edge it starts on, then off the one it ends on.
+      const away =
+        1 - easeOut(clamp(time / RISE)) - (1 - easeOut(1 - clamp((time - leave) / RISE)));
+      const slide = away * (ascent + descent + margin) * (fromY === "bottom" ? 1 : -1);
+      // The edge facing the far corner leads, the other trails. Each pair is
+      // [left, right] or [top, bottom], 0 = the left/top margin, 1 = the
+      // right/bottom one.
+      const pair = (start: "near" | "far", lead: number, trail: number) =>
+        start === "far" ? [1 - lead, 1 - trail] : [trail, lead];
+
+      letters.forEach((g, i) => {
+        const turn = fromX === "right" ? i : n - 1 - i;
+        const [l, r] = pair(
+          fromX === "right" ? "far" : "near",
+          edge(turn * offset + AXIS_OFFSET),
+          edge((turn + 1) * offset + AXIS_OFFSET)
+        );
+        const [t, b] = pair(
+          fromY === "bottom" ? "far" : "near",
+          edge(turn * offset),
+          edge((turn + 1) * offset + AXIS_OFFSET * 2)
+        );
+        // How much of the height the letter is taking up: small letters line
+        // up with the word at rest, but reach both margins when tall.
+        const tall = b - t;
+        const up = g.up * fs;
+        const down = g.down * fs;
+        const left = g.left * fs + (W - wordWidth) * l;
+        const right = g.right * fs + (W - wordWidth) * r;
+        const top = lerp((ascent - up) * (1 - tall), H - descent - up, t);
+        const bottom = lerp(ascent + down, H - (descent - down) * (1 - tall), b);
+        const sx = (right - left) / ((g.right - g.left) * UNITS_PER_EM);
+        const sy = (bottom - top) / ((g.up + g.down) * UNITS_PER_EM);
+        const x = left - g.bearing * UNITS_PER_EM * sx;
+        const y = top + g.up * UNITS_PER_EM * sy + slide;
+        // Outlines are drawn y-up, text y-down.
+        const flip = g.path ? -sy : sy;
+        shapes[i].setAttribute("transform", `matrix(${sx} 0 0 ${flip} ${x} ${y})`);
+        shapes[i].setAttribute("visibility", "visible");
+      });
+
+      rect.style.transform = `scaleY(${easeInOut(clamp((time - leave) / TRAVEL))})`;
+    };
+
+    let frame = 0;
+    let start: number | null = null;
     let fired = false;
     const finish = () => {
       if (fired) return;
       fired = true;
+      cancelAnimationFrame(frame);
+      draw(total);
       done.current();
     };
-    anims[2].finished.then(finish, () => {});
-    // Animations stall in a background tab; never let navigation hang on it.
-    const t = setTimeout(finish, ms(OUT_START + OUT_DUR) + 400);
+    const tick = (now: number) => {
+      start ??= now;
+      const time = (now - start) / 1000;
+      if (time >= total) return finish();
+      draw(time);
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    // Frames stall in a background tab; never let navigation hang on them.
+    const t = setTimeout(finish, total * 1000 + 400);
     return () => {
       clearTimeout(t);
-      anims.forEach((a) => a.cancel());
+      cancelAnimationFrame(frame);
+      shapes.forEach((el) => el.remove());
     };
-  }, [fit]);
+  }, [label, color, fromX, fromY]);
 
   return (
-    <div className="word-transition" aria-hidden>
-      <div ref={outRef} className="word-transition__out">
-        <div ref={inRef} className="word-transition__in">
-          {fit && (
-            <svg viewBox={fit.viewBox} preserveAspectRatio="none">
-              <text x={fit.xs} y={0} fontSize={SIZE} fill="#ffffff" style={{ fontFamily: fit.fontFamily }}>
-                {label}
-              </text>
-            </svg>
-          )}
-        </div>
-      </div>
-      <div ref={rectRef} className="word-transition__rect" style={{ background: color }} />
+    <div ref={rootRef} className="word-transition" aria-hidden>
+      <svg ref={svgRef} />
+      <div
+        ref={rectRef}
+        className="word-transition__rect"
+        style={{ background: color, transformOrigin: `center ${fromY}` }}
+      />
     </div>
   );
 }

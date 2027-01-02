@@ -278,11 +278,15 @@ export default function Home() {
   // reveals the next page as usual.
   const eyeRef = useRef<EyeHandle>(null);
   const [leaving, setLeaving] = useState(false);
+  // Fully black: the sky stops drawing, leaving every frame to the word
+  // transition playing over it.
+  const [blackedOut, setBlackedOut] = useState(false);
   usePageCover(() => {
     const done = eyeRef.current?.blackout() ?? null;
     if (done) {
       setLeaving(true);
       setPreviewShown(false);
+      done.then(() => setBlackedOut(true));
     }
     return done;
   });
@@ -424,6 +428,8 @@ export default function Home() {
       setProjectsOpen(false);
       if (archiveActive) closeArchive();
       setContactOpen(false);
+      // Counts as active through the swap, so its tab holds its corner.
+      if (name === "archive") setArchiveArmed(true);
       swapTimer.current = setTimeout(() => openPanel(name), PANEL_SWAP_DELAY);
     } else {
       openPanel(name);
@@ -477,14 +483,14 @@ export default function Home() {
   return (
     <div
       ref={homeRef}
-      className={`home${projectsOpen ? " is-open" : ""}${archiveOpen ? " is-archive-open" : ""}${contactOpen ? " is-contact-open" : ""}${loaded ? " is-loaded" : ""}${leaving ? " is-leaving" : ""}`}
+      className={`home${projectsOpen ? " is-open" : ""}${archiveActive ? " is-archive-active" : ""}${archiveOpen ? " is-archive-open" : ""}${contactOpen ? " is-contact-open" : ""}${loaded ? " is-loaded" : ""}${leaving ? " is-leaving" : ""}`}
     >
       {/* ---- Sky: drifting clouds behind everything, plus a few front
           clouds passing between the figure and the labels. Archive and
           Contact take over on their own grounds, so it fades out for them;
           the front clouds also clear out for the eye's blackout ---- */}
       <CloudSky
-        active={!archiveOpen && !contactOpen}
+        active={!archiveOpen && !contactOpen && !blackedOut}
         frontActive={!archiveActive && !contactOpen && !leaving}
       />
 
@@ -562,6 +568,29 @@ export default function Home() {
           <ArchiveList items={archiveItems} open={archiveOpen} />
         </div>
 
+        {/* Archive's tab — in the bottom-left corner, out only while Projects
+            is open. It stays through Archive itself, whose × closes it. */}
+        <div className="archive-tab">
+          {isLocked("archive") ? (
+            <WipTab label="Archive" delay={0} />
+          ) : (
+            <button
+              type="button"
+              {...eyeHover}
+              className={`nav__toggle${archiveActive ? " is-open" : ""}`}
+              aria-expanded={archiveActive}
+              onClick={toggleArchive}
+            >
+              <span className="nav__toggle-inner">
+                <Roll>Archive</Roll>
+                <span className={`nav__x${archiveActive ? " is-open" : ""}`} aria-hidden>
+                  <CloseIcon />
+                </span>
+              </span>
+            </button>
+          )}
+        </div>
+
         <nav className="nav" aria-label="Primary">
           <ul>
             <li>
@@ -594,37 +623,11 @@ export default function Home() {
               </Link>
             </li>
             <li>
-              {isLocked("archive") ? (
-                <WipTab label="Archive" delay={0.22} />
-              ) : (
-                <button
-                  type="button"
-                  {...eyeHover}
-                  className={`nav__toggle${archiveActive ? " is-open" : ""}`}
-                  aria-expanded={archiveActive}
-                  onClick={toggleArchive}
-                  style={boxDelay(0.22)}
-                >
-                  <span className="nav__toggle-inner">
-                    <Reveal delay={0.22 + BOX_LEAD}>
-                      <Roll>Archive</Roll>
-                    </Reveal>
-                    <span
-                      className={`nav__x${archiveActive ? " is-open" : ""}`}
-                      aria-hidden
-                    >
-                      <CloseIcon />
-                    </span>
-                  </span>
-                </button>
-              )}
-            </li>
-            <li>
               {isLocked("dump") ? (
-                <WipTab label="Dump" delay={0.28} />
+                <WipTab label="Dump" delay={0.22} />
               ) : (
-                <Link href="/dump" {...eyeHover} className="nav__link" style={boxDelay(0.28)}>
-                  <Reveal delay={0.28 + BOX_LEAD}>
+                <Link href="/dump" {...eyeHover} className="nav__link" style={boxDelay(0.22)}>
+                  <Reveal delay={0.22 + BOX_LEAD}>
                     <Roll>Dump</Roll>
                   </Reveal>
                 </Link>
@@ -637,10 +640,10 @@ export default function Home() {
                 className={`nav__toggle${contactOpen ? " is-open" : ""}`}
                 aria-expanded={contactOpen}
                 onClick={toggleContact}
-                style={boxDelay(0.34)}
+                style={boxDelay(0.28)}
               >
                 <span className="nav__toggle-inner">
-                  <Reveal delay={0.34 + BOX_LEAD}>
+                  <Reveal delay={0.28 + BOX_LEAD}>
                     <Roll>Contact</Roll>
                   </Reveal>
                   <span className={`nav__x${contactOpen ? " is-open" : ""}`} aria-hidden>
@@ -653,21 +656,25 @@ export default function Home() {
         </nav>
 
         <div
-          className="clock body hl"
+          className="clock body"
           ref={clockRef}
-          style={{
-            ...boxDelay(0.2),
-            ...(contactOpen
+          style={
+            contactOpen
               ? { transform: `translate(${clockShift.x}px, ${clockShift.y}px)` }
-              : undefined),
-          }}
+              : undefined
+          }
         >
-          <Reveal delay={0.2 + BOX_LEAD}>
-            <span>Local Time</span>
-          </Reveal>
-          <Reveal delay={0.25 + BOX_LEAD}>
-            <Clock />
-          </Reveal>
+          {/* One box per line, each hugging its own copy, like the intro. */}
+          <span className="hl" style={boxDelay(0.2)}>
+            <Reveal delay={0.2 + BOX_LEAD}>
+              <span>Local Time</span>
+            </Reveal>
+          </span>
+          <span className="hl" style={boxDelay(0.25)}>
+            <Reveal delay={0.25 + BOX_LEAD}>
+              <Clock />
+            </Reveal>
+          </span>
         </div>
         <span
           ref={clockAnchorRef}
@@ -694,14 +701,11 @@ export default function Home() {
               <span>2026</span>
             </Reveal>
           </div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            className="colophon__mark"
-            src="/images/duck.svg"
-            alt=""
-            width={20}
-            height={20}
-          />
+          <Link className="colophon__privacy" href="/privacy">
+            <Reveal delay={0.25 + BOX_LEAD}>
+              <Roll>Privacy</Roll>
+            </Reveal>
+          </Link>
         </div>
         <span
           ref={colophonAnchorRef}
@@ -725,15 +729,6 @@ export default function Home() {
               <Roll chars>roman@denormalized.co</Roll>
             </Reveal>
           </a>
-          <Link
-            className="contact-cta__privacy"
-            href="/privacy"
-            tabIndex={contactOpen ? 0 : -1}
-          >
-            <Reveal key={`privacy-${contactRevealKey}`} delay={0.26}>
-              <Roll>Privacy</Roll>
-            </Reveal>
-          </Link>
         </div>
       </div>
 

@@ -67,14 +67,11 @@ export default function ArchivePage() {
               <span>2026</span>
             </Reveal>
           </div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            className="colophon__mark"
-            src="/images/duck.svg"
-            alt=""
-            width={20}
-            height={20}
-          />
+          <Link className="colophon__privacy" href="/privacy">
+            <Reveal delay={0.25}>
+              <Roll>Privacy</Roll>
+            </Reveal>
+          </Link>
         </div>
       </div>
     </div>

@@ -10,12 +10,34 @@ const FIG_H = 3248;
 const FACE_X = 1164.5 / FIG_W;
 const FACE_Y = 624.5 / FIG_H;
 const FACE_R = 216 / FIG_H;
-const RAY_W = 20;
-const rayStarts = Array.from({ length: 9 }, (_, k) => 20 + 40 * k);
+export const RAY_W = 20;
+export const rayStarts = Array.from({ length: 9 }, (_, k) => 20 + 40 * k);
 
 // Colours of the face itself: its white, and the mean of its (grainy) black.
-const GROUND = "#ffffff";
-const RAY = "#181818";
+export const GROUND = "#ffffff";
+export const RAY = "#181818";
+
+/** The face's centre and radius on screen. Taken from the figure's CSS height
+ *  and its known aspect, so it's right even before the image has loaded (when
+ *  its rendered width is still 0). */
+export function measureFace(img: HTMLElement) {
+  const b = img.getBoundingClientRect();
+  const w = (b.height * FIG_W) / FIG_H;
+  return {
+    cx: b.left + b.width / 2 + (FACE_X - 0.5) * w,
+    cy: b.top + FACE_Y * b.height,
+    r: FACE_R * b.height,
+  };
+}
+
+/** A wedge spanning a1→a2 degrees clockwise from 12 o'clock. */
+export function rayPath(cx: number, cy: number, R: number, a1: number, a2: number) {
+  const pt = (a: number) => {
+    const t = (a * Math.PI) / 180;
+    return `${(cx + R * Math.sin(t)).toFixed(2)} ${(cy - R * Math.cos(t)).toFixed(2)}`;
+  };
+  return `M${cx.toFixed(2)} ${cy.toFixed(2)}L${pt(a1)}L${pt(a2)}Z`;
+}
 
 // Timeline, in seconds:
 //  1. The rays open one by one, sweeping clockwise round the face's centre
@@ -38,13 +60,13 @@ const REVEAL_AT = 0.5;
 // Never wait longer than this for assets.
 const MAX_WAIT = 4;
 
-const easeInOutCubic = (t: number) =>
+export const easeInOutCubic = (t: number) =>
   t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 // The shrink accelerates all the way and lands on the face at full speed,
 // with no slow-down — the eye's blackout disc (easeInCubic), played in
 // reverse.
 const easeInCubic = (t: number) => t * t * t;
-const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
+export const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
 
 declare global {
   interface Window {
@@ -88,36 +110,13 @@ export default function Preloader({
     const svg = svgRef.current;
     if (!root || !svg) return;
 
-    // The face's centre and radius on screen. Taken from the figure's CSS
-    // height and its known aspect, so it's right even before the image has
-    // loaded (when its rendered width is still 0).
     const measure = () => {
       const W = root.clientWidth;
       const H = root.clientHeight;
       const img = figureRef.current;
-      let cx = W / 2;
-      let cy = H * 0.35;
-      let r = 40;
-      if (img) {
-        const b = img.getBoundingClientRect();
-        const h = b.height;
-        const w = (h * FIG_W) / FIG_H;
-        cx = b.left + b.width / 2 + (FACE_X - 0.5) * w;
-        cy = b.top + FACE_Y * h;
-        r = FACE_R * h;
-      }
+      const { cx, cy, r } = img ? measureFace(img) : { cx: W / 2, cy: H * 0.35, r: 40 };
       const cover = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)) + 2;
       return { W, H, cx, cy, r, cover };
-    };
-
-    // A ray spanning a1→a2 degrees clockwise from 12 o'clock, long enough
-    // that its narrowest point still reaches past the farthest corner.
-    const rayPath = (cx: number, cy: number, R: number, a1: number, a2: number) => {
-      const pt = (a: number) => {
-        const t = (a * Math.PI) / 180;
-        return `${(cx + R * Math.sin(t)).toFixed(2)} ${(cy - R * Math.cos(t)).toFixed(2)}`;
-      };
-      return `M${cx.toFixed(2)} ${cy.toFixed(2)}L${pt(a1)}L${pt(a2)}Z`;
     };
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -178,6 +177,8 @@ export default function Preloader({
         return;
       }
 
+      // Long enough that a ray's narrowest point still reaches past the
+      // farthest corner.
       const R = g.cover * 1.1;
       rayStarts.forEach((a1, k) => {
         const el = rayRefs.current[k];
