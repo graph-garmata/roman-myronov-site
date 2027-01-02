@@ -31,7 +31,7 @@ export function measureFace(img: HTMLElement) {
 }
 
 /** A wedge spanning a1→a2 degrees clockwise from 12 o'clock. */
-export function rayPath(cx: number, cy: number, R: number, a1: number, a2: number) {
+function rayPath(cx: number, cy: number, R: number, a1: number, a2: number) {
   const pt = (a: number) => {
     const t = (a * Math.PI) / 180;
     return `${(cx + R * Math.sin(t)).toFixed(2)} ${(cy - R * Math.cos(t)).toFixed(2)}`;
@@ -60,13 +60,13 @@ const REVEAL_AT = 0.5;
 // Never wait longer than this for assets.
 const MAX_WAIT = 4;
 
-export const easeInOutCubic = (t: number) =>
+const easeInOutCubic = (t: number) =>
   t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 // The shrink accelerates all the way and lands on the face at full speed,
 // with no slow-down — the eye's blackout disc (easeInCubic), played in
 // reverse.
 const easeInCubic = (t: number) => t * t * t;
-export const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
+const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
 
 declare global {
   interface Window {

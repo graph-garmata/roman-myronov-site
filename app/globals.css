@@ -1611,7 +1611,8 @@ a {
   transition: max-width 0.4s var(--ease), margin-right 0.4s var(--ease);
 }
 
-.case-home:hover .case-home__arrow {
+.case-home:hover .case-home__arrow,
+:root[data-going-home] .case-home--home .case-home__arrow {
   max-width: 0.8em;
   margin-right: 0.16em;
 }
@@ -1629,7 +1630,8 @@ a {
   transition: stroke-dashoffset 0.45s var(--ease);
 }
 
-.case-home:hover .case-home__arrow-icon path {
+.case-home:hover .case-home__arrow-icon path,
+:root[data-going-home] .case-home--home .case-home__arrow-icon path {
   stroke-dashoffset: 0;
 }
 
@@ -1754,20 +1756,35 @@ a {
 .window-transition {
   z-index: 10000;
   overflow: hidden;
+  visibility: hidden; /* until its sweep is set up */
 }
 
-.window-transition svg {
-  display: block;
-  width: 100%;
-  height: 100%;
+.window-transition span {
+  position: absolute;
+  inset: 0;
 }
 
-/* The old page holds still and Home opens over it: no crossfade. Only
-   window-transition.tsx starts view transitions. */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
+.window-transition .is-ground,
+.window-transition .is-ray {
+  will-change: transform;
+}
+
+/* The frozen copy of the old page that Home opens over. The transform makes
+   it the frame for the copy's own fixed elements. */
+.window-still {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 9998;
+  overflow: hidden;
+  background: var(--bg);
+  transform: translateZ(0);
+}
+
+.window-still * {
+  transition: none !important;
+  animation: none !important;
 }
 
 /* --- Bottom Previous/Next: reuse .case-home visuals, mirrored position --- */

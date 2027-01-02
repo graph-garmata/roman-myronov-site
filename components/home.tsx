@@ -19,6 +19,7 @@ import Eye, { type EyeHandle } from "@/components/eye";
 import CloudSky from "@/components/cloud-sky";
 import { usePageCover } from "@/components/page-transition";
 import Preloader, { useFirstLoad } from "@/components/preloader";
+import { HOME_OPEN_EVENT } from "@/components/window-transition";
 import { visibleCases } from "@/lib/cases";
 import { isLocked } from "@/lib/wip";
 
@@ -315,9 +316,19 @@ export default function Home() {
   // Trigger the reveal animation once, on the first client paint. rAF gives a
   // smooth start when visible; the timeout guarantees it fires even in a
   // background tab (where rAF is paused) so text can't get stuck hidden.
-  // Under the preloader, it starts the reveal instead.
+  // Under the preloader, it starts the reveal instead; so does the window
+  // transition, when Home is arriving under it.
   useEffect(() => {
     if (firstLoad) return;
+    if (document.documentElement.dataset.goingHome !== undefined) {
+      const start = () => setLoaded(true);
+      window.addEventListener(HOME_OPEN_EVENT, start, { once: true });
+      const fallback = setTimeout(start, 5000);
+      return () => {
+        window.removeEventListener(HOME_OPEN_EVENT, start);
+        clearTimeout(fallback);
+      };
+    }
     const raf = requestAnimationFrame(() => setLoaded(true));
     const timer = setTimeout(() => setLoaded(true), 120);
     return () => {
